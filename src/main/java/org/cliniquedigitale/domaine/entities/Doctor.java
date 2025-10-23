@@ -23,9 +23,11 @@ public class Doctor extends User {
     @OneToMany(mappedBy = "doctor")
     private List<Appointment> appointments;
 
-    public Doctor() {}
+    public Doctor() {
+    }
 
     public Doctor(String registration, String title, Speciality speciality, Department department, List<Availability> availabilities, List<Appointment> appointments) {
+        super();
         this.registration = registration;
         this.title = title;
         this.speciality = speciality;
@@ -33,18 +35,44 @@ public class Doctor extends User {
         this.appointments = appointments;
     }
 
-    public String getRegistration() { return registration; }
-    public void setRegistration(String registration) { this.registration = registration; }
+    public String getRegistration() {
+        return registration;
+    }
 
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
+    public void setRegistration(String registration) {
+        this.registration = registration;
+    }
 
-    public Speciality getSpeciality() { return speciality; }
-    public void setSpeciality(Speciality speciality) { this.speciality = speciality; }
+    public String getTitle() {
+        return title;
+    }
 
-    public List<Availability> getAvailabilities() { return availabilities; }
-    public void setAvailabilities(List<Availability> availabilities) { this.availabilities = availabilities; }
+    public void setTitle(String title) {
+        this.title = title;
+    }
 
-    public List<Appointment> getAppointments() { return appointments; }
-    public void setAppointments(List<Appointment> appointments) { this.appointments = appointments; }
+    public Speciality getSpeciality() {
+        return speciality;
+    }
+
+    public void setSpeciality(Speciality speciality) {
+        this.speciality = speciality;
+    }
+
+    public List<Availability> getAvailabilities() {
+        return availabilities;
+    }
+
+    public void setAvailabilities(List<Availability> availabilities) {
+        this.availabilities = availabilities;
+    }
+
+    public List<Appointment> getAppointments() {
+        return appointments;
+    }
+
+    public void setAppointments(List<Appointment> appointments) {
+        this.appointments = appointments;
+    }
+
 }

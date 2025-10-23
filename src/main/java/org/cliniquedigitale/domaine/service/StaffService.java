@@ -13,6 +13,8 @@ import org.cliniquedigitale.domaine.repositories.interfaces.UserRepo;
 import org.cliniquedigitale.helper.StaffMapper;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.mindrot.jbcrypt.BCrypt;
+
 
 @ApplicationScoped
 public class StaffService {
@@ -29,7 +31,17 @@ public class StaffService {
             if (existingUser != null) {
                 throw new IllegalArgumentException("Cet email est déjà utilisé.");
             }
+
+
             Staff staff = StaffMapper.fromCreateDTO(dto);
+
+
+            if (staff.getPassword() != null && !staff.getPassword().isEmpty()) {
+                String hashed = BCrypt.hashpw(staff.getPassword(), BCrypt.gensalt(12));
+                staff.setPassword(hashed);
+            }
+
+
             staff = staffRepo.create(staff);
             return StaffMapper.toDTO(staff);
 
@@ -40,6 +52,7 @@ public class StaffService {
             throw e;
         }
     }
+
 
     public StaffDTO update(StaffUpdateDTO dto) {
         Staff existing = staffRepo.getById(dto.getId());

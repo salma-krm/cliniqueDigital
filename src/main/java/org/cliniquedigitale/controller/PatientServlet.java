@@ -11,7 +11,7 @@ import org.cliniquedigitale.domaine.service.PatientService;
 import java.io.IOException;
 import java.util.List;
 
-@WebServlet(urlPatterns = {"/patient", "/patient/create", "/patient/update", "/patient/delete"})
+@WebServlet(urlPatterns = {"/patient", "/patient/create", "/patient/update", "/patient/delete","/patient/dashboard"})
 public class PatientServlet extends HttpServlet {
     @Inject
     private PatientService patientService;
@@ -28,6 +28,9 @@ public class PatientServlet extends HttpServlet {
                 break;
             case "/patient/update":
                 showUpdateForm(req, resp);
+                break;
+            case "/patient/dashboard":
+                showDashboardPatient(req, resp);
                 break;
             default:
                 resp.sendError(HttpServletResponse.SC_NOT_FOUND);
@@ -175,4 +178,8 @@ public class PatientServlet extends HttpServlet {
         dto.setPassword(req.getParameter("password")); // إن أردت تحديث كلمة المرور
         return dto;
     }
+    private void showDashboardPatient(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        req.getRequestDispatcher("/WEB-INF/views/patient/dashboard.jsp").forward(req, resp);
+    }
+
 }

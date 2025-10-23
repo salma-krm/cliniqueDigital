@@ -17,13 +17,13 @@ public class Speciality {
     private String name;
     private String description;
 
-    @ManyToOne
+
+
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "department_id")
     private Department department;
-
-    @OneToMany(mappedBy = "speciality")
+    @OneToMany(mappedBy = "speciality", fetch = FetchType.LAZY)
     private List<Doctor> doctors;
-
     public Speciality() {}
 
     public Speciality(Long id, String code, String name, String description, Department department, List<Doctor> doctors) {

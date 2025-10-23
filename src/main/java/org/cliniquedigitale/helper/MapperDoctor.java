@@ -29,6 +29,20 @@ public class MapperDoctor {
         doctor.setRole(Role.DOCTOR);
         return doctor;
     }
+    public static Doctor toEntityDoctor(DoctorDTO dto) {
+        if (dto == null) return null;
+
+        Doctor doctor = new Doctor();
+        doctor.setId(dto.getId());
+        doctor.setFirstName(dto.getFirstName());
+        doctor.setLastName(dto.getLastName());
+        doctor.setEmail(dto.getEmail());
+        doctor.setRegistration(dto.getRegistration());
+        doctor.setTitle(dto.getTitle());
+        doctor.setRole(Role.DOCTOR);
+
+        return doctor;
+    }
 
     public static DoctorDTO toDTO(Doctor doctor) {
         if (doctor == null) return null;

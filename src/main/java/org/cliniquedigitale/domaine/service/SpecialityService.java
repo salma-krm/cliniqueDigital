@@ -8,6 +8,7 @@ import org.cliniquedigitale.domaine.model.speciality.*;
 import org.cliniquedigitale.domaine.repositories.interfaces.SpecialityRepo;
 import org.cliniquedigitale.helper.SpecialityMapper;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -53,4 +54,6 @@ public List<SpecialityDTO> getAll() {
                 .map(SpecialityMapper::toDTO)
                 .collect(Collectors.toList());
     }
+
 }
+

@@ -43,7 +43,7 @@ public class DoctorService {
             throw new IllegalArgumentException("Un docteur avec ce numéro d'inscription existe déjà.");
         }
 
-        // Validation spécialité
+
         if (dto.getSpecialityId() == null) {
             throw new IllegalArgumentException("La spécialité est obligatoire.");
         }
@@ -85,6 +85,14 @@ public class DoctorService {
         }
         return MapperDoctor.toDTO(doctor);
     }
+    public DoctorDTO getDoctorByUserId(Long id) {
+        Doctor doctor = doctorRepo.getById(id);
+        if (doctor == null) {
+            throw new IllegalArgumentException("Docteur introuvable.");
+        }
+        return MapperDoctor.toDTO(doctor);
+    }
+
 
     public DoctorDTO updateDoctor(Long id, DoctorUpdateDTO dto) {
         Doctor existing = doctorRepo.getById(id);
@@ -92,20 +100,20 @@ public class DoctorService {
             throw new IllegalArgumentException("Docteur introuvable.");
         }
 
-        // Validation spécialité si elle est fournie
+
         if (dto.getSpecialityId() != null) {
             Speciality speciality = specialityRepo.getById(dto.getSpecialityId());
             if (speciality == null) {
                 throw new IllegalArgumentException("Spécialité introuvable avec l'ID : " + dto.getSpecialityId());
             }
-            // IMPORTANT: Assigner la nouvelle spécialité
+
             existing.setSpeciality(speciality);
         }
 
-        // Mettre à jour les autres champs
+
         MapperDoctor.fromUpdateDTO(dto, existing);
 
-        // Hash du mot de passe si fourni
+
         if (dto.getPassword() != null && !dto.getPassword().isEmpty()) {
             existing.setPassword(BCrypt.hashpw(dto.getPassword(), BCrypt.gensalt(12)));
         }
@@ -121,4 +129,14 @@ public class DoctorService {
         }
         doctorRepo.delete(id);
     }
+    public DoctorDTO getDoctorByName(String firstName) {
+        Doctor doctor = doctorRepo.getByName(firstName);
+        if (doctor == null) {
+            throw new IllegalArgumentException("Docteur introuvable avec le nom : " + firstName);
+        }
+        return MapperDoctor.toDTO(doctor);
+    }
+
+
+
 }

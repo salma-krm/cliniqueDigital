@@ -10,6 +10,7 @@ import org.cliniquedigitale.domaine.model.doctor.DoctorUpdateDTO;
 import org.cliniquedigitale.domaine.model.speciality.SpecialityDTO;
 import org.cliniquedigitale.domaine.service.DoctorService;
 import org.cliniquedigitale.domaine.service.SpecialityService;
+import org.cliniquedigitale.enumeration.Role;
 
 import java.io.IOException;
 import java.util.List;
@@ -23,55 +24,65 @@ public class DoctorServlet extends HttpServlet {
     @Inject
     private SpecialityService specialityService;
 
+
+    private boolean checkAdmin(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        HttpSession session = req.getSession(false);
+        if (session == null) {
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return false;
+        }
+
+        Role role = (Role) session.getAttribute("role");
+        if (role != Role.ADMIN) {
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return false;
+        }
+        return true;
+    }
+
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        String path = req.getServletPath();
 
+        if (!checkAdmin(req, resp)) return;
+
+        String path = req.getServletPath();
         switch (path) {
-            case "/doctor":
-                showDoctorList(req, resp);
-                break;
-            case "/doctor/create":
-                showCreateForm(req, resp);
-                break;
-            case "/doctor/update":
-                showUpdateForm(req, resp);
-                break;
-            default:
-                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            case "/doctor" -> showDoctorList(req, resp);
+            case "/doctor/create" -> showCreateForm(req, resp);
+            case "/doctor/update" -> showUpdateForm(req, resp);
+            default -> resp.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
     }
 
+    // =======================
+    // POST
+    // =======================
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        String path = req.getServletPath();
 
+        if (!checkAdmin(req, resp)) return; // Vérification ADMIN
+
+        String path = req.getServletPath();
         switch (path) {
-            case "/doctor/create":
-                createDoctor(req, resp);
-                break;
-            case "/doctor/update":
-                updateDoctor(req, resp);
-                break;
-            case "/doctor/delete":
-                deleteDoctor(req, resp);
-                break;
-            default:
-                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            case "/doctor/create" -> createDoctor(req, resp);
+            case "/doctor/update" -> updateDoctor(req, resp);
+            case "/doctor/delete" -> deleteDoctor(req, resp);
+            default -> resp.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
     }
 
-    /** ==============================
-     *   Lister les docteurs
-     *  ============================== */
+    // =======================
+    // Liste des docteurs
+    // =======================
     private void showDoctorList(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         try {
             List<DoctorDTO> doctors = doctorService.getAllDoctors();
             List<SpecialityDTO> specialities = specialityService.getAll();
-           System.out.println(doctors);
+
             req.setAttribute("doctors", doctors);
             req.setAttribute("specialities", specialities);
             req.setAttribute("totalDoctors", doctors.size());
@@ -79,14 +90,14 @@ public class DoctorServlet extends HttpServlet {
             req.getRequestDispatcher("/WEB-INF/views/doctor/doctor.jsp").forward(req, resp);
         } catch (Exception e) {
             e.printStackTrace();
-            req.setAttribute("error", "❌ Erreur lors du chargement des docteurs : " + e.getMessage());
+            req.setAttribute("error", "Erreur lors du chargement des docteurs : " + e.getMessage());
             req.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(req, resp);
         }
     }
 
-    /** ==============================
-     *   Afficher formulaire création
-     *  ============================== */
+    // =======================
+    // Formulaire création
+    // =======================
     private void showCreateForm(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         List<SpecialityDTO> specialities = specialityService.getAll();
@@ -94,30 +105,30 @@ public class DoctorServlet extends HttpServlet {
         req.getRequestDispatcher("/WEB-INF/views/doctor/create.jsp").forward(req, resp);
     }
 
-    /** ==============================
-     *   Créer un docteur
-     *  ============================== */
+    // =======================
+    // Création
+    // =======================
     private void createDoctor(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         try {
             DoctorCreateDTO dto = buildDoctorCreateDTO(req);
             doctorService.createDoctor(dto);
 
-            req.setAttribute("success", "✅ Docteur créé avec succès !");
+            req.setAttribute("success", "Docteur créé avec succès !");
             showDoctorList(req, resp);
         } catch (IllegalArgumentException e) {
-            req.setAttribute("error", "⚠️ " + e.getMessage());
+            req.setAttribute("error", e.getMessage());
             showCreateForm(req, resp);
         } catch (Exception e) {
             e.printStackTrace();
-            req.setAttribute("error", "❌ Erreur lors de la création du docteur : " + e.getMessage());
+            req.setAttribute("error", "Erreur lors de la création : " + e.getMessage());
             showCreateForm(req, resp);
         }
     }
 
-    /** ==============================
-     *   Afficher formulaire mise à jour
-     *  ============================== */
+    // =======================
+    // Formulaire mise à jour
+    // =======================
     private void showUpdateForm(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         try {
@@ -134,14 +145,14 @@ public class DoctorServlet extends HttpServlet {
             req.getRequestDispatcher("/WEB-INF/views/doctor/update.jsp").forward(req, resp);
         } catch (Exception e) {
             e.printStackTrace();
-            req.setAttribute("error", "❌ Erreur lors du chargement du docteur : " + e.getMessage());
+            req.setAttribute("error", "Erreur lors du chargement du docteur : " + e.getMessage());
             req.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(req, resp);
         }
     }
 
-    /** ==============================
-     *   Mettre à jour un docteur
-     *  ============================== */
+    // =======================
+    // Mise à jour
+    // =======================
     private void updateDoctor(HttpServletRequest req, HttpServletResponse resp)
             throws IOException, ServletException {
         try {
@@ -149,18 +160,18 @@ public class DoctorServlet extends HttpServlet {
             DoctorUpdateDTO dto = buildDoctorUpdateDTO(req);
             doctorService.updateDoctor(id, dto);
 
-            req.getSession().setAttribute("success", "✅ Docteur mis à jour avec succès !");
+            req.getSession().setAttribute("success", "Docteur mis à jour avec succès !");
             resp.sendRedirect(req.getContextPath() + "/doctor");
         } catch (Exception e) {
             e.printStackTrace();
-            req.setAttribute("error", "❌ Erreur lors de la mise à jour : " + e.getMessage());
+            req.setAttribute("error", "Erreur lors de la mise à jour : " + e.getMessage());
             showUpdateForm(req, resp);
         }
     }
 
-    /** ==============================
-     *   Supprimer un docteur
-     *  ============================== */
+    // =======================
+    // Suppression
+    // =======================
     private void deleteDoctor(HttpServletRequest req, HttpServletResponse resp)
             throws IOException, ServletException {
         try {
@@ -171,14 +182,14 @@ public class DoctorServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/doctor");
         } catch (Exception e) {
             e.printStackTrace();
-            req.setAttribute("error", "❌ Erreur lors de la suppression : " + e.getMessage());
+            req.setAttribute("error", "Erreur lors de la suppression : " + e.getMessage());
             req.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(req, resp);
         }
     }
 
-    /** ==============================
-     *   Build DTO création
-     *  ============================== */
+    // =======================
+    // Build DTO création
+    // =======================
     private DoctorCreateDTO buildDoctorCreateDTO(HttpServletRequest req) {
         DoctorCreateDTO dto = new DoctorCreateDTO();
         dto.setFirstName(req.getParameter("firstName"));
@@ -195,9 +206,9 @@ public class DoctorServlet extends HttpServlet {
         return dto;
     }
 
-    /** ==============================
-     *   Build DTO mise à jour
-     *  ============================== */
+    // =======================
+    // Build DTO mise à jour
+    // =======================
     private DoctorUpdateDTO buildDoctorUpdateDTO(HttpServletRequest req) {
         DoctorUpdateDTO dto = new DoctorUpdateDTO();
         dto.setFirstName(req.getParameter("firstName"));

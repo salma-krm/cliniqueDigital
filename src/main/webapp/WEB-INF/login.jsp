@@ -171,7 +171,7 @@
 
 <main>
     <div class="login-box">
-        <h1>Connexion Patient</h1>
+        <h1>Connexion </h1>
         <p>Veuillez vous connecter pour accéder à votre espace santé.</p>
 
         <!-- Message d'erreur -->

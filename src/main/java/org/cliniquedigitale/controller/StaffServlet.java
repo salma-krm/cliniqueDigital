@@ -79,7 +79,7 @@ public class StaffServlet extends HttpServlet {
                     email == null || email.isEmpty() ||
                     password == null || password.isEmpty() ||
                     position == null || position.isEmpty()) {
-                req.setAttribute("error", "⚠️ Veuillez remplir tous les champs obligatoires.");
+                req.setAttribute("error", " Veuillez remplir tous les champs obligatoires.");
                 req.getRequestDispatcher("/WEB-INF/views/staff/create.jsp").forward(req, resp);
                 return;
             }

@@ -56,4 +56,29 @@ public class MapperPatient {
 
         return dto;
     }
+    public static Patient toEntityFromDTO(PatientDTO dto) {
+        if (dto == null) return null;
+
+        Patient p = new Patient();
+        p.setId(dto.getId());
+        p.setFirstName(dto.getFirstName());
+        p.setLastName(dto.getLastName());
+        p.setEmail(dto.getEmail());
+        p.setCin(dto.getCin());
+        p.setBirthDate(dto.getBirthDate());
+        p.setSex(dto.getSex());
+        p.setPhone(dto.getPhone());
+        p.setAddress(dto.getAddress());
+
+        if (dto.getBlood() != null && !dto.getBlood().isEmpty()) {
+            try {
+                p.setBlood(BloodType.valueOf(dto.getBlood()));
+            } catch (IllegalArgumentException e) {
+                p.setBlood(null);
+            }
+        }
+
+        p.setRole(Role.PATIENT);
+        return p;
+    }
 }

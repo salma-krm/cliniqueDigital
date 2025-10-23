@@ -3,6 +3,7 @@ package org.cliniquedigitale.domaine.entities;
 
 import jakarta.persistence.*;
 import org.cliniquedigitale.enumeration.AvailabilityStatus;
+import org.cliniquedigitale.enumeration.DayOfWeek;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -21,6 +22,7 @@ public class Availability {
     @ManyToOne
     @JoinColumn(name = "doctor_id")
     private Doctor doctor;
+
 
     public Availability() {}
 

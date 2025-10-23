@@ -1,14 +1,22 @@
 package org.cliniquedigitale.domaine.model;
 
+import org.cliniquedigitale.enumeration.Role;
+
 public class UserLoginDTO {
     private String email;
     private String password;
-
+    private Role role;
     public UserLoginDTO() {}
 
     public UserLoginDTO(String email, String password) {
         this.email = email;
         this.password = password;
+    }
+
+    public UserLoginDTO(String email, String password, Role role) {
+        this.email = email;
+        this.password = password;
+        this.role = role;
     }
 
     public String getEmail() {
@@ -25,5 +33,13 @@ public class UserLoginDTO {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
     }
 }

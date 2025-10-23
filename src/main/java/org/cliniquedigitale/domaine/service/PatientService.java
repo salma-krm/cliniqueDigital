@@ -2,11 +2,14 @@ package org.cliniquedigitale.domaine.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import org.cliniquedigitale.domaine.entities.Doctor;
 import org.cliniquedigitale.domaine.entities.Patient;
 import org.cliniquedigitale.domaine.model.PatientCreateDTO;
 import org.cliniquedigitale.domaine.model.PatientDTO;
 import org.cliniquedigitale.domaine.model.UpdateDTO;
+import org.cliniquedigitale.domaine.model.doctor.DoctorDTO;
 import org.cliniquedigitale.domaine.repositories.interfaces.PatientRepo;
+import org.cliniquedigitale.helper.MapperDoctor;
 import org.cliniquedigitale.helper.MapperPatient;
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -34,6 +37,13 @@ public class PatientService {
 
         Patient created = patientRepo.create(entity);
         return MapperPatient.toDTO(created);
+    }
+    public PatientDTO getPatientUserId(Long id) {
+        Patient patient = patientRepo.getById(id);
+        if (patient == null) {
+            throw new IllegalArgumentException("Patient introuvable.");
+        }
+        return MapperPatient.toDTO(patient);
     }
 
     public List<PatientDTO> getAllPatients() {

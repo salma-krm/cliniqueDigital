@@ -1,10 +1,10 @@
 package org.cliniquedigitale.domaine.entities;
+
 import jakarta.persistence.*;
 import org.cliniquedigitale.enumeration.AppointmentStatus;
 import org.cliniquedigitale.enumeration.AppointmentType;
 
-import java.time.LocalDate;
-
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "appointments")
@@ -13,8 +13,8 @@ public class Appointment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private LocalDate startAt;
-    private LocalDate endAt;
+    private LocalDateTime startAt;
+    private LocalDateTime endAt;
     private AppointmentStatus status;
 
     @ManyToOne
@@ -30,7 +30,7 @@ public class Appointment {
 
     public Appointment() {}
 
-    public Appointment(Long id, LocalDate startAt, LocalDate endAt, AppointmentStatus status,
+    public Appointment(Long id, LocalDateTime startAt, LocalDateTime endAt, AppointmentStatus status,
                        Doctor doctor, Patient patient, AppointmentType type, String executor) {
         this.id = id;
         this.startAt = startAt;
@@ -45,11 +45,11 @@ public class Appointment {
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
-    public LocalDate getStartAt() { return startAt; }
-    public void setStartAt(LocalDate startAt) { this.startAt = startAt; }
+    public LocalDateTime getStartAt() { return startAt; }
+    public void setStartAt(LocalDateTime startAt) { this.startAt = startAt; }
 
-    public LocalDate getEndAt() { return endAt; }
-    public void setEndAt(LocalDate endAt) { this.endAt = endAt; }
+    public LocalDateTime getEndAt() { return endAt; }
+    public void setEndAt(LocalDateTime endAt) { this.endAt = endAt; }
 
     public AppointmentStatus getStatus() { return status; }
     public void setStatus(AppointmentStatus status) { this.status = status; }

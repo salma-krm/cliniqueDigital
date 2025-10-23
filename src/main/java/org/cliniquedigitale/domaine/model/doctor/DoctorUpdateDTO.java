@@ -1,5 +1,7 @@
 package org.cliniquedigitale.domaine.model.doctor;
 
+import java.time.LocalDate;
+
 public class DoctorUpdateDTO {
 
     private String firstName;
@@ -9,7 +11,8 @@ public class DoctorUpdateDTO {
     private String registration;
     private String title;
     private Long specialityId;
-
+    private LocalDate dateDebut;
+    private LocalDate dateFin;
     // --- Getters & Setters ---
     public String getFirstName() { return firstName; }
     public void setFirstName(String firstName) { this.firstName = firstName; }
@@ -31,4 +34,9 @@ public class DoctorUpdateDTO {
 
     public Long getSpecialityId() { return specialityId; }
     public void setSpecialityId(Long specialityId) { this.specialityId = specialityId; }
+    public LocalDate getDateDebut() { return dateDebut; }
+    public void setDateDebut(LocalDate dateDebut) { this.dateDebut = dateDebut; }
+
+    public LocalDate getDateFin() { return dateFin; }
+    public void setDateFin(LocalDate dateFin) { this.dateFin = dateFin; }
 }

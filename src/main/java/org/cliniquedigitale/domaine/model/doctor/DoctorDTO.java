@@ -11,13 +11,14 @@ public class DoctorDTO {
     private String registration;
     private boolean isActive;
 
-    // 🔹 Relation vers Speciality
     private Long specialityId;
     private String specialityName;
 
+    private SpecialityDTO speciality; // 🔹 Ajout pour setSpeciality()
+
     public DoctorDTO() {}
 
-    // Getters et Setters
+    // Getters & Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -44,6 +45,15 @@ public class DoctorDTO {
 
     public String getSpecialityName() { return specialityName; }
     public void setSpecialityName(String specialityName) { this.specialityName = specialityName; }
+
+    public SpecialityDTO getSpeciality() { return speciality; }
+    public void setSpeciality(SpecialityDTO speciality) {
+        this.speciality = speciality;
+        if (speciality != null) {
+            this.specialityId = speciality.getId();
+            this.specialityName = speciality.getName();
+        }
+    }
 
     public void setIsActive(Boolean isActive) {
         this.isActive = isActive;

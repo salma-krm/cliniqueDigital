@@ -1,5 +1,7 @@
 package org.cliniquedigitale.domaine.model.availability;
 
+import org.cliniquedigitale.enumeration.DayOfWeek;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 

@@ -36,6 +36,11 @@
            class="nav-link ${pageContext.request.servletPath.contains('/department') ? 'active' : ''}">
             🏥 Départements
         </a>
+
+        <!-- 🔹 Logout link -->
+        <a href="${pageContext.request.contextPath}/logout" class="nav-link">
+            🔓 Déconnexion
+        </a>
     </nav>
 </aside>
 

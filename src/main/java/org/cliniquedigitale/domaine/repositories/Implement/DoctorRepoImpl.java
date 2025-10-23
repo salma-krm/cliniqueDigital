@@ -3,6 +3,7 @@ package org.cliniquedigitale.domaine.repositories.Implement;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.NoResultException;
 import jakarta.persistence.Persistence;
 import org.cliniquedigitale.domaine.entities.Doctor;
 import org.cliniquedigitale.domaine.repositories.interfaces.DoctorRepo;
@@ -32,6 +33,22 @@ public class DoctorRepoImpl implements DoctorRepo {
     public Doctor getById(Long id) {
         return em.find(Doctor.class, id);
     }
+@Override
+
+public Doctor getDoctorByUserId(Long id) {
+    try {
+        return em.createQuery(
+                        "SELECT d FROM Doctor d WHERE d.id = :id",
+                        Doctor.class
+                )
+                .setParameter("id", id)
+                .getSingleResult();
+    } catch (NoResultException e) {
+        return null;
+    }
+}
+
+
 
     @Override
     public List<Doctor> getAll() {
@@ -71,6 +88,19 @@ public class DoctorRepoImpl implements DoctorRepo {
                     .setParameter("reg", registration)
                     .getSingleResult();
         } catch (Exception e) {
+            return null;
+        }
+    }
+    @Override
+    public Doctor getByName(String firstName) {
+        try {
+            return em.createQuery(
+                            "SELECT d FROM Doctor d WHERE d.firtName = :firstName ",
+                            Doctor.class
+                    )
+                    .setParameter("firstName", firstName)
+                    .getSingleResult();
+        } catch (NoResultException e) {
             return null;
         }
     }

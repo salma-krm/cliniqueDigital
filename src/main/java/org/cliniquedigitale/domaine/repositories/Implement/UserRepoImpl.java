@@ -6,16 +6,16 @@ import org.cliniquedigitale.domaine.entities.User;
 import org.cliniquedigitale.domaine.repositories.interfaces.UserRepo;
 
 import java.util.List;
+
 @ApplicationScoped
 public class UserRepoImpl implements UserRepo {
 
     private static final EntityManagerFactory emf =
             Persistence.createEntityManagerFactory("default");
 
-
-    private final EntityManager em = emf.createEntityManager();
     @Override
     public User create(User user) {
+        EntityManager em = emf.createEntityManager();
         try {
             em.getTransaction().begin();
             em.persist(user);
@@ -24,32 +24,48 @@ public class UserRepoImpl implements UserRepo {
         } catch (Exception e) {
             em.getTransaction().rollback();
             throw e;
+        } finally {
+            em.close();
         }
     }
 
     @Override
     public User getById(Long id) {
-        return em.find(User.class, id);
+        EntityManager em = emf.createEntityManager();
+        try {
+            return em.find(User.class, id);
+        } finally {
+            em.close();
+        }
     }
 
     @Override
     public User getByEmail(String email) {
+        EntityManager em = emf.createEntityManager();
         try {
-            return em.createQuery("SELECT u FROM User u WHERE u.email = :email", User.class)
+            List<User> users = em.createQuery(
+                            "SELECT u FROM User u WHERE u.email = :email", User.class)
                     .setParameter("email", email)
-                    .getSingleResult();
-        } catch (NoResultException e) {
-            return null;
+                    .getResultList();
+            return users.isEmpty() ? null : users.get(0);
+        } finally {
+            em.close();
         }
     }
 
     @Override
     public List<User> getAll() {
-        return em.createQuery("SELECT u FROM User u", User.class).getResultList();
+        EntityManager em = emf.createEntityManager();
+        try {
+            return em.createQuery("SELECT u FROM User u", User.class).getResultList();
+        } finally {
+            em.close();
+        }
     }
 
     @Override
     public User update(User user) {
+        EntityManager em = emf.createEntityManager();
         try {
             em.getTransaction().begin();
             User updated = em.merge(user);
@@ -58,11 +74,14 @@ public class UserRepoImpl implements UserRepo {
         } catch (Exception e) {
             em.getTransaction().rollback();
             throw e;
+        } finally {
+            em.close();
         }
     }
 
     @Override
     public void delete(Long id) {
+        EntityManager em = emf.createEntityManager();
         try {
             em.getTransaction().begin();
             User u = em.find(User.class, id);
@@ -71,6 +90,8 @@ public class UserRepoImpl implements UserRepo {
         } catch (Exception e) {
             em.getTransaction().rollback();
             throw e;
+        } finally {
+            em.close();
         }
     }
 }
