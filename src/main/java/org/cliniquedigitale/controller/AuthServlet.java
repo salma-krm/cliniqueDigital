@@ -79,6 +79,9 @@ public class AuthServlet extends HttpServlet {
                 Role role = user.getRole();
 
                 switch (role) {
+                    case ADMIN:
+                        resp.sendRedirect(req.getContextPath() + "/admin");
+                        break;
                     case STAFF:
                         resp.sendRedirect(req.getContextPath() + "/staff");
                         break;

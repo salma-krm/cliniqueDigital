@@ -204,10 +204,21 @@ public class AvailabilityServlet extends HttpServlet {
     private void searchAvailability(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         try {
+            // Specialities for the dropdown filter
+            req.setAttribute("specialities", specialityService.getAll());
+
             String name = req.getParameter("name");
             String dateParam = req.getParameter("date");
+
+            boolean noSubmission = (name == null || name.trim().isEmpty())
+                    && (dateParam == null || dateParam.trim().isEmpty());
+            if (noSubmission) {
+                // Initial page load — just render the search form, no error.
+                req.getRequestDispatcher("/WEB-INF/views/availability/search.jsp").forward(req, resp);
+                return;
+            }
             if (name == null || name.trim().isEmpty() || dateParam == null || dateParam.trim().isEmpty()) {
-                req.setAttribute("error", "Veuillez saisir une spécialité et une date valides.");
+                req.setAttribute("error", "Veuillez sélectionner une spécialité et une date valides.");
                 req.getRequestDispatcher("/WEB-INF/views/availability/search.jsp").forward(req, resp);
                 return;
             }

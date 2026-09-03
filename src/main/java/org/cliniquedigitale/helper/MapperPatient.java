@@ -53,6 +53,7 @@ public class MapperPatient {
         dto.setAddress(p.getAddress());
 
         dto.setBlood(p.getBlood() != null ? p.getBlood().name() : null); // Enum -> String
+        dto.setCreatedAt(p.getCreatedAt());
 
         return dto;
     }

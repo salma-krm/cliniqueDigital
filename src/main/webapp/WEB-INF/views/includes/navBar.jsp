@@ -3,13 +3,18 @@
 
 <style>
     :root {
-        --teal: #0A7373;
-        --teal-dark: #085858;
-        --teal-light: #E6F3F3;
-        --charcoal: #2D2D2D;
-        --coral: #E07856;
-        --coral-dark: #C96543;
-        --radius: 8px;
+        /* KaoutarCare unified blue/green medical palette (recolors the patient portal too) */
+        --teal: #1e6fd6;
+        --teal-dark: #1550a8;
+        --teal-light: #eaf2fe;
+        --charcoal: #0f2742;
+        --gray: #5c6b7f;
+        --light-gray: #e7eef6;
+        --cream: #f6faff;
+        --white: #ffffff;
+        --coral: #12b981;
+        --coral-dark: #0e9a6c;
+        --radius: 10px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }

@@ -1,767 +1,162 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard Patient - KaoutarCare</title>
+    <title>My Space — KaoutarCare</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --cream: #FAF8F5;
-            --white: #FFFFFF;
-            --charcoal: #2D2D2D;
-            --gray: #6B7280;
-            --light-gray: #E5E7EB;
-            --teal: #0A7373;
-            --teal-dark: #085858;
-            --teal-light: #E6F3F3;
-            --coral: #E07856;
-            --coral-dark: #C96543;
-            --container: 1200px;
-            --radius: 8px;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--cream);
-            color: var(--charcoal);
-            -webkit-font-smoothing: antialiased;
-            line-height: 1.7;
-            font-size: 16px;
-        }
-
-        h1, h2, h3, h4 {
-            font-family: 'Lora', Georgia, serif;
-            font-weight: 600;
-            line-height: 1.2;
-        }
-
-        .container {
-            max-width: var(--container);
-            margin: 0 auto;
-            padding: 0 32px;
-        }
-
-        /* Header */
-        header.site-header {
-            background: var(--white);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            border-bottom: 1px solid var(--light-gray);
-        }
-
-        .site-header .nav-wrap {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 24px 0;
-        }
-
-        .brand {
-            font-family: 'Lora', serif;
-            font-weight: 600;
-            font-size: 24px;
-            color: var(--charcoal);
-            text-decoration: none;
-            letter-spacing: -0.5px;
-        }
-
-        nav.primary {
-            display: flex;
-            gap: 40px;
-            align-items: center;
-        }
-
-        nav.primary a {
-            color: var(--gray);
-            text-decoration: none;
-            font-weight: 400;
-            font-size: 15px;
-            transition: color 0.3s;
-        }
-
-        nav.primary a:hover { color: var(--charcoal); }
-
-        .header-actions {
-            display: flex;
-            gap: 16px;
-            align-items: center;
-        }
-
-        .user-badge {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 8px 16px;
-            background: var(--teal-light);
-            border-radius: 24px;
-        }
-
-        .user-avatar-small {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: var(--teal);
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 600;
-            font-size: 14px;
-        }
-
-        .user-name {
-            color: var(--teal-dark);
-            font-weight: 500;
-            font-size: 14px;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 12px 28px;
-            border-radius: var(--radius);
-            font-weight: 500;
-            cursor: pointer;
-            border: none;
-            text-decoration: none;
-            font-size: 15px;
-            transition: all 0.3s;
-            font-family: 'Inter', sans-serif;
-        }
-
-        .btn-text {
-            background: transparent;
-            color: var(--charcoal);
-            padding: 12px 16px;
-        }
-
-        .btn-text:hover { color: var(--teal); }
-
-        .btn-primary {
-            background: var(--charcoal);
-            color: var(--white);
-        }
-
-        .btn-primary:hover { background: var(--teal); }
-
-        .btn-logout {
-            background: var(--coral);
-            color: var(--white);
-        }
-
-        .btn-logout:hover { background: var(--coral-dark); }
-
-        /* Mobile menu */
-        .mobile-toggle {
-            display: none;
-            width: 44px;
-            height: 44px;
-            border-radius: var(--radius);
-            border: 1px solid var(--light-gray);
-            background: transparent;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            color: var(--charcoal);
-        }
-
-        /* Hero Section */
-        .hero-dashboard {
-            padding: 80px 0 60px;
-            background: var(--white);
-        }
-
-        .hero-content {
-            max-width: 900px;
-            margin: 0 auto;
-            text-align: center;
-        }
-
-        .welcome-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 20px;
-            border-radius: 24px;
-            background: var(--teal-light);
-            color: var(--teal);
-            font-weight: 500;
-            font-size: 14px;
-            margin-bottom: 24px;
-        }
-
-        .hero-dashboard h1 {
-            font-size: 48px;
-            margin: 0 0 20px;
-            color: var(--charcoal);
-            font-weight: 600;
-            letter-spacing: -1px;
-        }
-
-        .hero-dashboard p.lead {
-            color: var(--gray);
-            font-size: 18px;
-            line-height: 1.6;
-            max-width: 700px;
-            margin: 0 auto 40px;
-        }
-
-        /* Quick Actions */
-        .quick-actions {
-            padding: 80px 0;
-            background: var(--cream);
-        }
-
-        .section-header {
-            text-align: center;
-            max-width: 700px;
-            margin: 0 auto 60px;
-        }
-
-        .section-header h2 {
-            font-size: 42px;
-            font-weight: 600;
-            margin-bottom: 16px;
-            color: var(--charcoal);
-            letter-spacing: -0.5px;
-        }
-
-        .section-header p {
-            color: var(--gray);
-            font-size: 18px;
-            line-height: 1.6;
-        }
-
-        .actions-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 24px;
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        .action-card {
-            background: var(--white);
-            border-radius: var(--radius);
-            padding: 40px;
-            transition: all 0.3s;
-            cursor: pointer;
-            text-decoration: none;
-            display: block;
-        }
-
-        .action-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-        }
-
-        .action-icon {
-            font-size: 48px;
-            margin-bottom: 20px;
-            display: inline-block;
-        }
-
-        .action-card h3 {
-            font-size: 24px;
-            color: var(--charcoal);
-            margin-bottom: 12px;
-            font-weight: 600;
-        }
-
-        .action-card p {
-            color: var(--gray);
-            font-size: 16px;
-            line-height: 1.6;
-            margin-bottom: 16px;
-        }
-
-        .action-arrow {
-            color: var(--teal);
-            font-size: 20px;
-            font-weight: 600;
-        }
-
-        /* Statistics Section */
-        .statistics {
-            padding: 80px 0;
-            background: var(--white);
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 32px;
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-
-        .stat-card {
-            text-align: center;
-            padding: 32px 24px;
-            background: var(--cream);
-            border-radius: var(--radius);
-        }
-
-        .stat-icon {
-            font-size: 40px;
-            margin-bottom: 16px;
-        }
-
-        .stat-number {
-            font-family: 'Lora', serif;
-            font-size: 36px;
-            font-weight: 600;
-            color: var(--teal);
-            display: block;
-            margin-bottom: 8px;
-        }
-
-        .stat-label {
-            font-size: 14px;
-            color: var(--gray);
-        }
-
-        /* Evaluation Section */
-        .evaluation {
-            padding: 80px 0;
-            background: var(--cream);
-        }
-
-        .eval-content {
-            max-width: 800px;
-            margin: 0 auto;
-            background: var(--white);
-            padding: 60px;
-            border-radius: var(--radius);
-        }
-
-        .rating-overview {
-            text-align: center;
-            margin-bottom: 48px;
-            padding-bottom: 48px;
-            border-bottom: 1px solid var(--light-gray);
-        }
-
-        .rating-number {
-            font-family: 'Lora', serif;
-            font-size: 72px;
-            font-weight: 600;
-            color: var(--teal);
-            margin-bottom: 16px;
-        }
-
-        .stars {
-            font-size: 32px;
-            color: #FCD34D;
-            margin-bottom: 12px;
-        }
-
-        .total-reviews {
-            color: var(--gray);
-            font-size: 16px;
-        }
-
-        .rating-bars {
-            margin-bottom: 48px;
-        }
-
-        .rating-row {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 12px;
-        }
-
-        .rating-label {
-            width: 80px;
-            font-size: 14px;
-            color: var(--gray);
-        }
-
-        .rating-bar {
-            flex: 1;
-            height: 8px;
-            background: var(--light-gray);
-            border-radius: 4px;
-            overflow: hidden;
-        }
-
-        .rating-fill {
-            height: 100%;
-            background: var(--teal);
-            border-radius: 4px;
-        }
-
-        .rating-count {
-            width: 50px;
-            text-align: right;
-            font-size: 14px;
-            color: var(--gray);
-        }
-
-        .testimonials-mini {
-            display: grid;
-            gap: 24px;
-        }
-
-        .testimonial-mini {
-            padding: 24px;
-            background: var(--cream);
-            border-radius: var(--radius);
-        }
-
-        .testimonial-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-
-        .testimonial-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: var(--teal);
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 600;
-        }
-
-        .testimonial-info h4 {
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--charcoal);
-            margin-bottom: 4px;
-        }
-
-        .testimonial-stars {
-            color: #FCD34D;
-            font-size: 14px;
-        }
-
-        .testimonial-mini p {
-            color: var(--gray);
-            font-size: 15px;
-            line-height: 1.6;
-            font-style: italic;
-        }
-
-        /* Footer */
-        footer.site-footer {
-            background: var(--charcoal);
-            color: #9CA3AF;
-            padding: 60px 0 30px;
-        }
-
-        .footer-content {
-            text-align: center;
-        }
-
-        .footer-content p {
-            font-size: 14px;
-            margin-bottom: 20px;
-        }
-
-        .footer-links {
-            display: flex;
-            justify-content: center;
-            gap: 32px;
-            list-style: none;
-            margin-bottom: 20px;
-        }
-
-        .footer-links a {
-            color: #9CA3AF;
-            text-decoration: none;
-            font-size: 14px;
-            transition: color 0.3s;
-        }
-
-        .footer-links a:hover { color: var(--white); }
-
-        .footer-bottom {
-            text-align: center;
-            padding-top: 24px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 13px;
-        }
-
-        /* Responsive */
-        @media (max-width: 1100px) {
-            .actions-grid { grid-template-columns: 1fr; }
-            .stats-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-
-        @media (max-width: 768px) {
-            nav.primary { display: none; }
-            .mobile-toggle { display: flex; }
-            .user-badge { display: none; }
-            .hero-dashboard h1 { font-size: 36px; }
-            .section-header h2 { font-size: 32px; }
-            .stats-grid { grid-template-columns: 1fr; }
-            .eval-content { padding: 40px 24px; }
-            .rating-number { font-size: 56px; }
-            .container { padding: 0 24px; }
-        }
-
-        /* Animations */
-        .reveal {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s ease;
-        }
-
-        .reveal.visible {
-            opacity: 1;
-            transform: none;
-        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--blue:#2563EB;--blue-d:#1d4ed8;--blue-soft:#eff4ff;--green:#10B981;--green-d:#059669;--green-soft:#e7f8f1;
+            --ink:#0f1e34;--slate:#475569;--muted:#64748b;--line:#e8edf5;--soft:#f6f8fc}
+        body{font-family:'Inter',sans-serif;background:var(--soft);color:var(--ink)}
+        a{text-decoration:none;color:inherit}
+        .container{max-width:1140px;margin:0 auto;padding:0 28px}
+        .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+        .reveal.visible{opacity:1;transform:none}
+
+        /* Hero */
+        .hero{position:relative;color:#fff;overflow:hidden;padding:60px 0 92px}
+        .hero::before{content:"";position:absolute;inset:0;z-index:0;
+            background:linear-gradient(150deg,rgba(11,27,49,.94),rgba(20,71,127,.86) 55%,rgba(5,150,105,.55)),
+            url('https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?auto=format&fit=crop&w=1600&q=70') center/cover}
+        .hero .container{position:relative;z-index:1}
+        .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);color:#6ee7b7;font-weight:600;font-size:12.5px;
+            letter-spacing:.1em;text-transform:uppercase;padding:7px 15px;border-radius:30px;margin-bottom:18px}
+        .hero h1{font-family:'Lora',serif;font-size:2.7rem;letter-spacing:-.6px;margin-bottom:12px}
+        .hero p{color:rgba(255,255,255,.86);font-size:1.08rem;max-width:540px;margin-bottom:28px}
+        .hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+        .btn{display:inline-flex;align-items:center;gap:9px;padding:14px 26px;border-radius:12px;font-weight:600;font-size:.96rem;cursor:pointer;transition:all .2s;border:1.5px solid transparent}
+        .btn svg{width:18px;height:18px}
+        .btn-green{background:var(--green);color:#fff;box-shadow:0 14px 28px -14px rgba(16,185,129,.85)}
+        .btn-green:hover{background:var(--green-d);transform:translateY(-2px)}
+        .btn-ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.45)}
+        .btn-ghost:hover{background:#fff;color:var(--blue)}
+
+        /* Quick actions floating */
+        .section{padding:64px 0}
+        .section-head{text-align:center;max-width:640px;margin:0 auto 40px}
+        .section-head h2{font-family:'Lora',serif;font-size:2rem;letter-spacing:-.4px;margin-bottom:10px}
+        .section-head p{color:var(--muted);font-size:1.02rem}
+        .actions-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:-58px;position:relative;z-index:2}
+        .action-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 22px;box-shadow:0 20px 44px -28px rgba(15,30,52,.45);
+            transition:transform .25s,box-shadow .25s;display:block}
+        .action-card:hover{transform:translateY(-8px);box-shadow:0 30px 56px -28px rgba(15,30,52,.4)}
+        .action-ic{width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+        .action-ic svg{width:26px;height:26px;stroke-width:2}
+        .action-card:nth-child(4n+1) .action-ic{background:var(--blue-soft);color:var(--blue)}
+        .action-card:nth-child(4n+2) .action-ic{background:var(--green-soft);color:var(--green-d)}
+        .action-card:nth-child(4n+3) .action-ic{background:#eef2ff;color:#4f46e5}
+        .action-card:nth-child(4n) .action-ic{background:#fff7ed;color:#d97706}
+        .action-card h3{font-size:1.1rem;margin-bottom:6px}
+        .action-card p{color:var(--muted);font-size:.9rem;line-height:1.5}
+        .action-card .go{display:inline-flex;align-items:center;gap:6px;margin-top:14px;color:var(--blue);font-weight:600;font-size:.88rem}
+        .action-card .go svg{width:15px;height:15px}
+        .soon{display:inline-block;margin-top:14px;font-size:.75rem;font-weight:600;color:var(--muted);background:var(--soft);padding:4px 10px;border-radius:20px}
+
+        /* Highlights */
+        .highlights{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+        .hl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+        .hl{display:flex;gap:16px;align-items:flex-start}
+        .hl-ic{width:50px;height:50px;flex-shrink:0;border-radius:14px;background:var(--green-soft);color:var(--green-d);display:flex;align-items:center;justify-content:center}
+        .hl:nth-child(2) .hl-ic{background:var(--blue-soft);color:var(--blue)}
+        .hl-ic svg{width:24px;height:24px}
+        .hl h3{font-size:1.08rem;margin-bottom:5px}
+        .hl p{color:var(--muted);font-size:.92rem;line-height:1.6}
+
+        footer{background:#0c2036;color:#a9bace;text-align:center;padding:30px 0;font-size:.86rem}
+        footer a{color:#6ee7b7}
+
+        @media(max-width:1000px){.actions-grid{grid-template-columns:repeat(2,1fr)}.hl-grid{grid-template-columns:1fr}}
+        @media(max-width:560px){.actions-grid{grid-template-columns:1fr}.hero h1{font-size:2rem}}
     </style>
 </head>
 <body>
-<header class="site-header" role="banner">
-    <jsp:include page="/WEB-INF/views/includes/navBar.jsp" />
-</header>
+<jsp:include page="/WEB-INF/views/includes/navBar.jsp" />
 
-<main role="main">
-    <!-- Hero Section -->
-    <section class="hero-dashboard">
-        <div class="container">
-            <div class="hero-content">
-                <span class="welcome-badge">✨ Espace Patient</span>
-                <h1>Bienvenue, <c:out value="${sessionScope.user.firstName}" default="Patient"/> !</h1>
-                <p class="lead">Gérez facilement vos rendez-vous médicaux, consultez votre historique et accédez à tous vos documents de santé en toute sécurité.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Quick Actions -->
-    <section class="quick-actions">
-        <div class="container">
-            <div class="section-header reveal">
-                <h2>Actions rapides</h2>
-                <p>Accédez rapidement à vos fonctionnalités essentielles</p>
-            </div>
-
-            <div class="actions-grid">
-                <a href="${pageContext.request.contextPath}/availability/search" class="action-card reveal">
-                    <div class="action-icon">🔍</div>
-                    <h3>Rechercher un rendez-vous</h3>
-                    <p>Trouvez rapidement un créneau disponible avec nos médecins partenaires selon votre spécialité.</p>
-                    <span class="action-arrow">→</span>
-                </a>
-
-                <a href="${pageContext.request.contextPath}/appointment/list" class="action-card reveal">
-                    <div class="action-icon">📅</div>
-                    <h3>Mes rendez-vous</h3>
-                    <p>Consultez, modifiez ou annulez vos rendez-vous programmés. Accédez à votre historique complet.</p>
-                    <span class="action-arrow">→</span>
-                </a>
-
-                <a href="#" class="action-card reveal">
-                    <div class="action-icon">📋</div>
-                    <h3>Dossier médical</h3>
-                    <p>Accédez à votre dossier de santé, ordonnances, résultats d'analyses et comptes rendus.</p>
-                    <span class="action-arrow">→</span>
-                </a>
-
-                <a href="#" class="action-card reveal">
-                    <div class="action-icon">💬</div>
-                    <h3>Messagerie</h3>
-                    <p>Communiquez en toute sécurité avec vos médecins traitants via notre messagerie cryptée.</p>
-                    <span class="action-arrow">→</span>
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Statistics -->
-    <section id="statistics" class="statistics">
-        <div class="container">
-            <div class="section-header reveal">
-                <h2>Statistiques de la clinique</h2>
-                <p>Des chiffres qui témoignent de notre excellence</p>
-            </div>
-
-            <div class="stats-grid">
-                <div class="stat-card reveal">
-                    <div class="stat-icon">👥</div>
-                    <span class="stat-number">12,450+</span>
-                    <span class="stat-label">Patients satisfaits</span>
-                </div>
-
-                <div class="stat-card reveal">
-                    <div class="stat-icon">👨‍⚕️</div>
-                    <span class="stat-number">180+</span>
-                    <span class="stat-label">Médecins experts</span>
-                </div>
-
-                <div class="stat-card reveal">
-                    <div class="stat-icon">🏥</div>
-                    <span class="stat-number">25</span>
-                    <span class="stat-label">Spécialités médicales</span>
-                </div>
-
-                <div class="stat-card reveal">
-                    <div class="stat-icon">⭐</div>
-                    <span class="stat-number">4.9/5</span>
-                    <span class="stat-label">Note moyenne</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Evaluation Section -->
-    <section id="evaluation" class="evaluation">
-        <div class="container">
-            <div class="section-header reveal">
-                <h2>Évaluations de nos patients</h2>
-                <p>La confiance de nos patients est notre meilleure récompense</p>
-            </div>
-
-            <div class="eval-content reveal">
-                <div class="rating-overview">
-                    <div class="rating-number">4.9</div>
-                    <div class="stars">★★★★★</div>
-                    <p class="total-reviews">Basé sur 8,547 avis vérifiés</p>
-                </div>
-
-                <div class="rating-bars">
-                    <div class="rating-row">
-                        <span class="rating-label">5 étoiles</span>
-                        <div class="rating-bar">
-                            <div class="rating-fill" style="width: 85%"></div>
-                        </div>
-                        <span class="rating-count">7,265</span>
-                    </div>
-                    <div class="rating-row">
-                        <span class="rating-label">4 étoiles</span>
-                        <div class="rating-bar">
-                            <div class="rating-fill" style="width: 10%"></div>
-                        </div>
-                        <span class="rating-count">855</span>
-                    </div>
-                    <div class="rating-row">
-                        <span class="rating-label">3 étoiles</span>
-                        <div class="rating-bar">
-                            <div class="rating-fill" style="width: 3%"></div>
-                        </div>
-                        <span class="rating-count">256</span>
-                    </div>
-                    <div class="rating-row">
-                        <span class="rating-label">2 étoiles</span>
-                        <div class="rating-bar">
-                            <div class="rating-fill" style="width: 1%"></div>
-                        </div>
-                        <span class="rating-count">85</span>
-                    </div>
-                    <div class="rating-row">
-                        <span class="rating-label">1 étoile</span>
-                        <div class="rating-bar">
-                            <div class="rating-fill" style="width: 1%"></div>
-                        </div>
-                        <span class="rating-count">86</span>
-                    </div>
-                </div>
-
-                <div class="testimonials-mini">
-                    <div class="testimonial-mini">
-                        <div class="testimonial-header">
-                            <div class="testimonial-avatar">S</div>
-                            <div class="testimonial-info">
-                                <h4>Sarah Bennani</h4>
-                                <div class="testimonial-stars">★★★★★</div>
-                            </div>
-                        </div>
-                        <p>"Service exceptionnel ! La prise de rendez-vous est simple, le personnel est accueillant et les médecins sont très compétents. Je recommande vivement cette clinique."</p>
-                    </div>
-
-                    <div class="testimonial-mini">
-                        <div class="testimonial-header">
-                            <div class="testimonial-avatar">M</div>
-                            <div class="testimonial-info">
-                                <h4>Mohamed Alami</h4>
-                                <div class="testimonial-stars">★★★★★</div>
-                            </div>
-                        </div>
-                        <p>"Une plateforme moderne et intuitive. J'apprécie particulièrement la possibilité de consulter mon dossier médical en ligne et la réactivité de l'équipe médicale."</p>
-                    </div>
-
-                    <div class="testimonial-mini">
-                        <div class="testimonial-header">
-                            <div class="testimonial-avatar">F</div>
-                            <div class="testimonial-info">
-                                <h4>Fatima Zahra</h4>
-                                <div class="testimonial-stars">★★★★★</div>
-                            </div>
-                        </div>
-                        <p>"Excellente expérience du début à la fin. Les installations sont modernes, l'équipe professionnelle et les soins de très haute qualité. Merci KaoutarCare !"</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-</main>
-
-<footer class="site-footer" role="contentinfo">
+<!-- Hero -->
+<section class="hero">
     <div class="container">
-        <div class="footer-content">
-            <p>KaoutarCare - Votre santé, notre priorité</p>
-            <ul class="footer-links">
-                <li><a href="#">Confidentialité</a></li>
-                <li><a href="#">Conditions d'utilisation</a></li>
-                <li><a href="#">Support</a></li>
-                <li><a href="#">Contact</a></li>
-            </ul>
-        </div>
-        <div class="footer-bottom">
-            <p>© 2025 KaoutarCare. Tous droits réservés.</p>
+        <span class="badge">Patient space</span>
+        <h1>Welcome, <c:out value="${sessionScope.user.firstName}" default="Patient"/> 👋</h1>
+        <p>Manage your appointments, find a specialist and stay on top of your health — all in one place.</p>
+        <div class="hero-ctas">
+            <a href="${ctx}/availability/search" class="btn btn-green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                Book an appointment
+            </a>
+            <a href="${ctx}/mes-appointments" class="btn btn-ghost">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                My appointments
+            </a>
         </div>
     </div>
-</footer>
+</section>
+
+<!-- Quick actions -->
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="actions-grid">
+            <a href="${ctx}/availability/search" class="action-card reveal">
+                <div class="action-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+                <h3>Find a doctor</h3>
+                <p>Search specialists by specialty and available date.</p>
+                <span class="go">Search <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+            </a>
+            <a href="${ctx}/mes-appointments" class="action-card reveal">
+                <div class="action-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></div>
+                <h3>My appointments</h3>
+                <p>View, track and cancel your upcoming visits.</p>
+                <span class="go">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+            </a>
+            <div class="action-card reveal">
+                <div class="action-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h2v4H9zM13 13h2v4h-2z"/></svg></div>
+                <h3>Medical record</h3>
+                <p>Access your history, prescriptions and results.</p>
+                <span class="soon">Coming soon</span>
+            </div>
+            <div class="action-card reveal">
+                <div class="action-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                <h3>Messaging</h3>
+                <p>Securely reach out to your care team.</p>
+                <span class="soon">Coming soon</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Highlights -->
+<section class="section highlights">
+    <div class="container">
+        <div class="section-head reveal">
+            <h2>Care you can trust</h2>
+            <p>A calm, secure and modern experience designed around your wellbeing.</p>
+        </div>
+        <div class="hl-grid">
+            <div class="hl reveal">
+                <div class="hl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V5l-8-3z"/><path d="m9 12 2 2 4-4"/></svg></div>
+                <div><h3>Secure &amp; private</h3><p>Your medical data is encrypted and only accessible to you and your care team.</p></div>
+            </div>
+            <div class="hl reveal">
+                <div class="hl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+                <div><h3>Fast booking</h3><p>Find an available specialist and confirm your slot in just a few clicks.</p></div>
+            </div>
+            <div class="hl reveal">
+                <div class="hl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                <div><h3>Expert doctors</h3><p>Board-certified specialists across every major medical field.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>© 2026 KaoutarCare Medical Clinic — <a href="${ctx}/logout">Sign out</a></footer>
 
 <script>
-    // Mobile menu toggle
-    const mobileToggle = document.getElementById('mobileToggle');
-    if (mobileToggle) {
-        mobileToggle.addEventListener('click', () => {
-            alert('Menu mobile - À implémenter');
-        });
-    }
-
-    // Smooth scroll
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            const href = this.getAttribute('href');
-            if (!href || href === '#') return;
-            const target = document.querySelector(href);
-            if (target) {
-                e.preventDefault();
-                target.scrollIntoView({ behavior: 'smooth' });
-            }
-        });
-    });
-
-    // Reveal on scroll
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-            }
-        });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});},{threshold:.12});
+    document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
 </script>
 </body>
 </html>

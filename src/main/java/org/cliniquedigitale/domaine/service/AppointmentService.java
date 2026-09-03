@@ -172,7 +172,7 @@ public class AppointmentService {
 
     public Appointment confirm(Long id) {
         Appointment appointment = getById(id);
-        appointment.setStatus(AppointmentStatus.PLANNED);
+        appointment.setStatus(AppointmentStatus.CONFIRMED);
         return appointmentRepo.update(appointment);
     }
 

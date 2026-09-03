@@ -58,8 +58,19 @@ public class PatientServlet extends HttpServlet {
     private void showDashboard(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
             List<PatientDTO> patients = patientService.getAllPatients();
+            long maleCount = patients.stream().filter(p -> "M".equalsIgnoreCase(p.getSex())).count();
+            long femaleCount = patients.stream().filter(p -> "F".equalsIgnoreCase(p.getSex())).count();
+            java.time.YearMonth currentMonth = java.time.YearMonth.now();
+            long newPatients = patients.stream()
+                    .filter(p -> p.getCreatedAt() != null
+                            && java.time.YearMonth.from(p.getCreatedAt()).equals(currentMonth))
+                    .count();
+
             req.setAttribute("patients", patients);
             req.setAttribute("totalPatients", patients.size());
+            req.setAttribute("maleCount", maleCount);
+            req.setAttribute("femaleCount", femaleCount);
+            req.setAttribute("newPatients", newPatients);
             req.getRequestDispatcher("/WEB-INF/views/patient/patient-dashboard.jsp").forward(req, resp);
         } catch (Exception e) {
             e.printStackTrace();

@@ -9,8 +9,8 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background: #FAF8F5;
-            color: #2D2D2D;
+            background: linear-gradient(160deg,#f6faff,#eaf2fe);
+            color: #0f2742;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -29,7 +29,11 @@
         .error-code {
             font-size: 6rem;
             font-weight: 700;
-            color: #EF4444;
+            font-family: 'Lora', Georgia, serif;
+            background: linear-gradient(135deg,#1e6fd6,#12b981);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
             margin-bottom: 1rem;
         }
 
@@ -48,15 +52,16 @@
         .btn-back {
             display: inline-block;
             padding: 0.75rem 2rem;
-            background: #0A7373;
+            background: #1e6fd6;
             color: white;
             border-radius: 12px;
             text-decoration: none;
             font-weight: 600;
-            transition: background 0.3s;
+            box-shadow: 0 12px 26px -12px rgba(30,111,214,.7);
+            transition: all 0.25s;
         }
 
-        .btn-back:hover { background: #085858; }
+        .btn-back:hover { background: #1550a8; transform: translateY(-2px); }
     </style>
 </head>
 <body>

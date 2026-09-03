@@ -1,208 +1,101 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <title>Connexion — KaoutarCare</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --cream: #FAF8F5;
-            --white: #FFFFFF;
-            --charcoal: #2D2D2D;
-            --gray: #6B7280;
-            --light-gray: #E5E7EB;
-            --teal: #0A7373;
-            --teal-dark: #085858;
-            --radius: 8px;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--cream);
-            color: var(--charcoal);
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: auto;
-            padding: 20px;
-        }
-
-        header {
-            background: var(--white);
-            padding: 20px 0;
-            border-bottom: 1px solid var(--light-gray);
-            text-align: center;
-        }
-
-        header .brand {
-            font-family: 'Lora', serif;
-            font-size: 28px;
-            font-weight: bold;
-            color: var(--charcoal);
-            text-decoration: none;
-        }
-
-        main {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 80vh;
-        }
-
-        .login-box {
-            background: var(--white);
-            padding: 40px;
-            border-radius: var(--radius);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            max-width: 500px;
-            width: 100%;
-        }
-
-        .login-box h1 {
-            font-size: 26px;
-            margin-bottom: 10px;
-        }
-
-        .login-box p {
-            font-size: 15px;
-            margin-bottom: 30px;
-            color: var(--gray);
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-        }
-
-        input[type="email"],
-        input[type="password"] {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid var(--light-gray);
-            border-radius: var(--radius);
-            font-size: 15px;
-        }
-
-        input:focus {
-            outline: none;
-            border-color: var(--teal);
-        }
-
-        .btn-submit {
-            background: var(--teal);
-            color: white;
-            border: none;
-            width: 100%;
-            padding: 14px;
-            font-size: 16px;
-            font-weight: 600;
-            border-radius: var(--radius);
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
-
-        .btn-submit:hover {
-            background: var(--teal-dark);
-        }
-
-        .register-link {
-            margin-top: 16px;
-            text-align: center;
-            font-size: 14px;
-        }
-
-        .register-link a {
-            color: var(--teal);
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .register-link a:hover {
-            color: var(--teal-dark);
-        }
-
-        .error-message {
-            background-color: #FEE2E2;
-            color: #B91C1C;
-            padding: 12px;
-            border-radius: var(--radius);
-            margin-bottom: 20px;
-            font-size: 14px;
-        }
-
-        .success-message {
-            background-color: #DCFCE7;
-            color: #15803D;
-            padding: 12px;
-            border-radius: var(--radius);
-            margin-bottom: 20px;
-            font-size: 14px;
-        }
-
-        @media (max-width: 600px) {
-            .login-box {
-                padding: 24px;
-            }
-        }
+        :root{--blue:#1e6fd6;--blue-d:#1550a8;--green:#12b981;--green-d:#0e9a6c;--ink:#0f2742;--muted:#5c6b7f;--line:#e7eef6;--soft:#f6faff}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Inter',sans-serif;color:var(--ink);background:var(--soft)}
+        .auth{display:grid;grid-template-columns:1.05fr .95fr;min-height:100vh}
+        /* Left visual panel */
+        .auth-visual{position:relative;color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+        .auth-visual::before{content:"";position:absolute;inset:0;z-index:-1;
+            background:linear-gradient(150deg,rgba(11,37,70,.92),rgba(20,71,127,.82) 55%,rgba(14,120,110,.6)),
+            url('https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?auto=format&fit=crop&w=1200&q=75') center/cover}
+        .av-brand{display:flex;align-items:center;gap:10px;font-family:'Lora',serif;font-size:26px;font-weight:700}
+        .av-brand .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--green));display:flex;align-items:center;justify-content:center}
+        .av-brand span{color:#7ff0c6}
+        .av-mid h2{font-family:'Lora',serif;font-size:40px;line-height:1.2;margin-bottom:16px}
+        .av-mid p{font-size:17px;color:rgba(255,255,255,.85);max-width:420px}
+        .av-points{display:flex;flex-direction:column;gap:12px;margin-top:26px}
+        .av-points div{display:flex;align-items:center;gap:10px;font-size:15px;color:rgba(255,255,255,.92)}
+        .av-points svg{color:#7ff0c6;flex-shrink:0}
+        .av-foot{font-size:13px;color:rgba(255,255,255,.7)}
+        /* Right form panel */
+        .auth-form{display:flex;align-items:center;justify-content:center;padding:40px}
+        .form-card{width:100%;max-width:420px}
+        .form-card h1{font-family:'Lora',serif;font-size:30px;margin-bottom:8px}
+        .form-card .sub{color:var(--muted);font-size:15px;margin-bottom:30px}
+        .form-group{margin-bottom:20px}
+        label{display:block;margin-bottom:8px;font-weight:600;font-size:14px}
+        input{width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit;background:var(--soft);transition:all .25s;color:var(--ink)}
+        input:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(30,111,214,.12)}
+        .btn-submit{width:100%;padding:15px;border:none;border-radius:12px;background:var(--blue);color:#fff;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 12px 26px -12px rgba(30,111,214,.7);transition:all .25s}
+        .btn-submit:hover{background:var(--blue-d);transform:translateY(-2px)}
+        .register-link{margin-top:22px;text-align:center;font-size:14px;color:var(--muted)}
+        .register-link a{color:var(--green-d);text-decoration:none;font-weight:600}
+        .register-link a:hover{text-decoration:underline}
+        .back-home{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);text-decoration:none;margin-bottom:26px}
+        .back-home:hover{color:var(--blue)}
+        .error-message{background:#fdecea;color:#c0392b;padding:12px 14px;border-radius:10px;margin-bottom:20px;font-size:14px}
+        .success-message{background:#e6f8f1;color:var(--green-d);padding:12px 14px;border-radius:10px;margin-bottom:20px;font-size:14px}
+        @media(max-width:860px){.auth{grid-template-columns:1fr}.auth-visual{display:none}.auth-form{padding:40px 24px}}
     </style>
 </head>
 <body>
-
-<header>
-    <div class="container">
-        <a href="index.jsp" class="brand">KaoutarCare</a>
+<div class="auth">
+    <!-- Visual -->
+    <div class="auth-visual">
+        <a href="${ctx}/" class="av-brand"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>Kaoutar<span>Care</span></a>
+        <div class="av-mid">
+            <h2>Your Health,<br>Our Priority</h2>
+            <p>Access your health space to manage appointments, records and communicate with your care team.</p>
+            <div class="av-points">
+                <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg> Secure &amp; confidential medical records</div>
+                <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg> Book appointments in a few clicks</div>
+                <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg> 24/7 access to your care team</div>
+            </div>
+        </div>
+        <div class="av-foot">© 2026 KaoutarCare Medical Clinic</div>
     </div>
-</header>
 
-<main>
-    <div class="login-box">
-        <h1>Connexion </h1>
-        <p>Veuillez vous connecter pour accéder à votre espace santé.</p>
+    <!-- Form -->
+    <div class="auth-form">
+        <div class="form-card">
+            <a href="${ctx}/" class="back-home"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Back to home</a>
+            <h1>Welcome back</h1>
+            <p class="sub">Sign in to access your health space.</p>
 
-        <!-- Message d'erreur -->
-        <c:if test="${not empty error}">
-            <div class="error-message">${error}</div>
-        </c:if>
+            <c:if test="${not empty error}">
+                <div class="error-message">${error}</div>
+            </c:if>
+            <c:if test="${not empty success}">
+                <div class="success-message">${success}</div>
+            </c:if>
 
-        <!-- Message de succès (facultatif) -->
-        <c:if test="${not empty success}">
-            <div class="success-message">${success}</div>
-        </c:if>
+            <form action="${ctx}/login" method="post">
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" name="email" required placeholder="you@example.com" />
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required placeholder="••••••••" />
+                </div>
+                <button type="submit" class="btn-submit">Sign In</button>
+            </form>
 
-        <form action="${pageContext.request.contextPath}/login" method="post">
-            <div class="form-group">
-                <label for="email">Adresse e-mail</label>
-                <input type="email" id="email" name="email" required placeholder="exemple@domaine.com" />
+            <div class="register-link">
+                Don't have an account yet? <a href="${ctx}/register-patient">Create an account</a>
             </div>
-
-            <div class="form-group">
-                <label for="password">Mot de passe</label>
-                <input type="password" id="password" name="password" required placeholder="••••••••" />
-            </div>
-
-            <button type="submit" class="btn-submit">Se connecter</button>
-        </form>
-
-        <div class="register-link">
-            Pas encore inscrit ? <a href="register.jsp">Créer un compte</a>
         </div>
     </div>
-</main>
-
+</div>
 </body>
 </html>

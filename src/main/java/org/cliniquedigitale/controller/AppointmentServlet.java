@@ -98,7 +98,20 @@ public class AppointmentServlet extends HttpServlet {
 
     private void showList(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         List<Appointment> appointments = appointmentService.getAll();
-        req.setAttribute("appointments", appointments);
+        List<org.cliniquedigitale.domaine.model.Appointment.AppointmentViewDTO> views = appointments.stream()
+                .map(org.cliniquedigitale.domaine.model.Appointment.AppointmentViewDTO::from)
+                .collect(java.util.stream.Collectors.toList());
+
+        long total = views.size();
+        long scheduled = views.stream().filter(a -> "PLANNED".equals(a.getStatus()) || "CONFIRMED".equals(a.getStatus())).count();
+        long completed = views.stream().filter(a -> "DONE".equals(a.getStatus())).count();
+        long cancelled = views.stream().filter(a -> "CANCELLED".equals(a.getStatus())).count();
+
+        req.setAttribute("appointments", views);
+        req.setAttribute("totalAppointments", total);
+        req.setAttribute("scheduledCount", scheduled);
+        req.setAttribute("completedCount", completed);
+        req.setAttribute("cancelledCount", cancelled);
         req.getRequestDispatcher("/WEB-INF/views/appointment/list.jsp").forward(req, resp);
     }
 
@@ -171,7 +184,9 @@ public class AppointmentServlet extends HttpServlet {
             appointmentService.create(dto);
 
             session.setAttribute("success", "Rendez-vous créé avec succès !");
-            resp.sendRedirect(req.getContextPath() + "/appointment");
+            // Booking is a patient flow -> send the patient back to their own appointments
+            // (the /appointment admin list is forbidden to the PATIENT role).
+            resp.sendRedirect(req.getContextPath() + "/mes-appointments");
         } catch (Exception e) {
             e.printStackTrace();
             session.setAttribute("error", "Erreur lors de la création du rendez-vous : " + e.getMessage());
@@ -219,33 +234,38 @@ public class AppointmentServlet extends HttpServlet {
 
     private void cancel(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         HttpSession session = req.getSession();
-        try {
 
-            String idParam = req.getParameter("appointmentId");
+        // Accept either "id" (admin/staff list) or "appointmentId" (patient portal)
+        String idParam = req.getParameter("id");
+        if (idParam == null || idParam.isEmpty()) {
+            idParam = req.getParameter("appointmentId");
+        }
+
+        // Where to go back to: explicit returnUrl, else patient portal by default
+        String returnUrl = req.getParameter("returnUrl");
+        if (returnUrl == null || returnUrl.isBlank()) {
+            returnUrl = "/mes-appointments";
+        }
+
+        try {
             if (idParam == null || idParam.isEmpty()) {
                 throw new IllegalArgumentException("ID du rendez-vous manquant.");
             }
-
-            Long id = Long.parseLong(idParam);
-
-
-            appointmentService.cancel(id);
-
+            appointmentService.cancel(Long.parseLong(idParam));
             session.setAttribute("success", "Rendez-vous annulé avec succès !");
         } catch (Exception e) {
             e.printStackTrace();
             session.setAttribute("error", "Erreur : le rendez-vous n’a pas pu être annulé.");
         }
 
-
-        resp.sendRedirect(req.getContextPath() + "/mes-appointments");
+        resp.sendRedirect(req.getContextPath() + returnUrl);
     }
 
 
     private void confirm(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
             Long id = Long.parseLong(req.getParameter("id"));
-            appointmentService.complete(id);
+            appointmentService.confirm(id);
 
             HttpSession session = req.getSession();
             session.setAttribute("success", "Rendez-vous confirmé avec succès !");

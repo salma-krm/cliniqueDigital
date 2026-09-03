@@ -1,6 +1,7 @@
 package org.cliniquedigitale.domaine.model;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class PatientDTO {
     private Long id;
@@ -13,6 +14,7 @@ public class PatientDTO {
     private String phone;
     private String address;
     private String blood;
+    private LocalDateTime createdAt;
 
     // Getters et Setters
     public Long getId() { return id; }
@@ -44,4 +46,7 @@ public class PatientDTO {
 
     public String getBlood() { return blood; }
     public void setBlood(String blood) { this.blood = blood; }
+
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }
