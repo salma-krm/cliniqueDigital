@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KaoutarCare — Prototype rôles</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="hub">
+    <header class="hub-hero">
+      <div class="wrap">
+        <div class="brand" style="margin-bottom:18px">
+          <span class="logo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </span>
+          Kaoutar<span>Care</span>
+        </div>
+        <p style="font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#6ee7b7;font-weight:700">Prototype HTML / CSS / JS</p>
+        <h1>Voir les fonctionnalités par rôle</h1>
+        <p>Maquette statique basée sur l’app Java existante. Une page par rôle, avec les mêmes droits que le filtre d’accès (AuthFilter).</p>
+      </div>
+    </header>
+
+    <div class="roles" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      <a class="role-card" href="admin.html">
+        <div class="tag">Admin</div>
+        <h2>Administrateur</h2>
+        <p style="color:var(--muted);font-size:.9rem">Pilotage complet de la clinique.</p>
+        <ul>
+          <li>Tableau de bord FOSTP</li>
+          <li>Patients, médecins, secrétaires</li>
+          <li>Unités & spécialités (multi-unités)</li>
+          <li>Rendez-vous + disponibilités médecins</li>
+        </ul>
+        <span class="btn btn-primary" style="width:100%">Ouvrir FOSTP admin</span>
+      </a>
+
+      <a class="role-card" href="doctor.html">
+        <div class="tag" style="color:var(--green-d)">Médecin</div>
+        <h2>Médecin</h2>
+        <p style="color:var(--muted);font-size:.9rem">Consultation et suivi clinique.</p>
+        <ul>
+          <li>Voir ses disponibilités</li>
+          <li>Voir ses rendez-vous</li>
+          <li>Notes : patient · RDV · contenu</li>
+        </ul>
+        <span class="btn btn-green" style="width:100%">Ouvrir l’espace médecin</span>
+      </a>
+
+      <a class="role-card" href="responsable-unite.html">
+        <div class="tag" style="color:#0f766e">Responsable d'unité</div>
+        <h2>Responsable d'unité</h2>
+        <p style="color:var(--muted);font-size:.9rem">Visa RDV, équipe et stocks locaux.</p>
+        <ul>
+          <li>File RDV (confirmer / viser)</li>
+          <li>Spécialités & stocks de l'unité</li>
+          <li>Médecins / secrétaires + stats</li>
+        </ul>
+        <span class="btn btn-ghost" style="width:100%">Ouvrir l'espace responsable d'unité</span>
+      </a>
+
+      <a class="role-card" href="secretaire.html">
+        <div class="tag" style="color:#d97706">Secrétaire</div>
+        <h2>Secrétaire</h2>
+        <p style="color:var(--muted);font-size:.9rem">Accueil, planning et stocks.</p>
+        <ul>
+          <li>Rendez-vous + disponibilités médecins</li>
+          <li>Dossiers médicaux</li>
+          <li>Facturation (calcul & envoi admin)</li>
+          <li>Stocks + patients</li>
+        </ul>
+        <span class="btn btn-ghost" style="width:100%">Ouvrir l’espace secrétaire</span>
+      </a>
+
+      <a class="role-card" href="patient.html">
+        <div class="tag" style="color:#4f46e5">Patient</div>
+        <h2>Patient</h2>
+        <p style="color:var(--muted);font-size:.9rem">Espace personnel santé.</p>
+        <ul>
+          <li>Accueil personnalisé</li>
+          <li>RDV : unité → médecin → horaire</li>
+          <li>Historique + notes médicales</li>
+        </ul>
+        <span class="btn btn-primary" style="width:100%;background:#4f46e5">Ouvrir l’espace patient</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

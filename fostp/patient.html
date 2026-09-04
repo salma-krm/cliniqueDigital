@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FOSTP — Patient</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/fostp.css?v=16">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <span class="logo">F</span>
+      <div>
+        <div class="brand-name">FOSTP</div>
+        <div class="brand-sub">Espace patient</div>
+      </div>
+    </a>
+    <nav>
+      <div class="nav-sep">Mon espace</div>
+      <button class="nav-link active" data-view="home" data-title="Accueil" data-sub="Votre santé, notre priorité">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        Accueil
+      </button>
+      <button class="nav-link" data-view="book" data-title="Prendre un rendez-vous" data-sub="Unité, spécialité, mois — puis choisissez une heure libre (30 min)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Prendre un rendez-vous
+      </button>
+      <button class="nav-link" data-view="history" data-title="Mon historique" data-sub="Anciennes consultations et notes des médecins">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
+        Historique
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      <p class="sidebar-note">Leila Mansouri · PPR FTP-18491</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="crumb">Patient &gt; <strong id="crumbCurrent">Accueil</strong></div>
+      <div class="user-chip">
+        <span>Adhérente</span>
+        <div class="avatar">LM</div>
+      </div>
+    </div>
+    <h1 class="page-title" id="pageTitle">Accueil</h1>
+    <p class="page-sub" id="pageSub">Votre santé, notre priorité</p>
+
+    <section id="home" class="view active">
+      <div class="welcome">
+        <div class="welcome-card">
+          <p style="font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--navy)">FOSTP</p>
+          <h2>Bonjour Madame Mansouri,</h2>
+          <p>Bienvenue dans votre espace santé. Vous pouvez prendre un rendez-vous selon les disponibilités des médecins, ou consulter l’historique de vos consultations.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+            <button class="btn btn-primary" data-view="book">Prendre un rendez-vous</button>
+            <button class="btn-outline" data-view="history">Voir mon historique</button>
+          </div>
+        </div>
+        <div class="welcome-visual">
+          <strong>Votre santé est notre priorité</strong>
+          <span>Un accompagnement médical proche, sûr et accessible.</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="book" class="view">
+      <div class="panel" style="padding:18px">
+        <div class="book-steps">
+          <div class="form-group">
+            <label>Unité</label>
+            <select id="bookUnit"><option value="">Choisir une unité</option></select>
+          </div>
+          <div class="form-group">
+            <label>Spécialité</label>
+            <select id="bookSpec" disabled><option value="">D’abord choisir une unité</option></select>
+          </div>
+          <div class="form-group">
+            <label>Mois</label>
+            <select id="bookMonth" disabled>
+              <option value="">Mois</option>
+              <option value="01">Janvier</option>
+              <option value="02">Février</option>
+              <option value="03">Mars</option>
+              <option value="04">Avril</option>
+              <option value="05">Mai</option>
+              <option value="06">Juin</option>
+              <option value="07">Juillet</option>
+              <option value="08">Août</option>
+              <option value="09">Septembre</option>
+              <option value="10">Octobre</option>
+              <option value="11">Novembre</option>
+              <option value="12">Décembre</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Année</label>
+            <select id="bookYear" disabled>
+              <option value="">Année</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+        </div>
+        <p class="count-line" id="slotHint">Choisissez l’unité, la spécialité, le mois et l’année pour voir les disponibilités.</p>
+        <div class="agenda-legend">
+          <span><i class="lg free"></i> Libre (30 min)</span>
+          <span><i class="lg taken"></i> Déjà pris</span>
+        </div>
+        <div class="book-agenda" id="slots"></div>
+      </div>
+    </section>
+
+    <section id="history" class="view">
+      <p class="count-line" id="histCount">0 consultation(s)</p>
+      <div id="histList"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modalBook">
+  <div class="modal">
+    <h3>Confirmer le rendez-vous</h3>
+    <form id="formBook">
+      <div class="form-group"><label>Médecin</label><input name="doctor" id="bookDoctorName" readonly></div>
+      <div class="form-group"><label>Spécialité</label><input name="speciality" id="bookSpecName" readonly></div>
+      <div class="form-group"><label>Unité</label><input name="unit" id="bookUnitName" readonly></div>
+      <input type="hidden" id="bookDoctorKey">
+      <div class="form-row">
+        <div class="form-group"><label>Jour</label><input name="day" id="bookDay" readonly></div>
+        <div class="form-group"><label>Heure</label><input name="time" id="bookTime" readonly></div>
+      </div>
+      <div class="form-group"><label>Date</label><input type="date" name="date" id="bookDate" readonly required></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+        <button class="btn btn-primary">Confirmer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalPdf">
+  <div class="modal modal-pdf">
+    <div class="pdf-modal-head">
+      <h3>Compte rendu PDF</h3>
+      <button type="button" class="btn btn-sm btn-ghost" data-close>Fermer</button>
+    </div>
+    <div id="pdfRecap"></div>
+    <p class="pdf-viewer-label">PDF importé par la secrétaire</p>
+    <div class="pdf-viewer-wrap">
+      <iframe id="pdfFrame" title="Aperçu PDF consultation"></iframe>
+      <div id="pdfEmpty" class="pdf-empty" hidden>
+        Aucun PDF n’a encore été importé pour cette consultation.
+      </div>
+    </div>
+    <div class="pdf-actions" id="pdfActions">
+      <button type="button" class="btn btn-primary" id="btnDownloadPdf">Télécharger le PDF</button>
+      <button type="button" class="btn btn-ghost" id="btnPrintPdf">Imprimer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="js/data.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
+<script src="js/patient.js?v=16"></script>
+</body>
+</html>

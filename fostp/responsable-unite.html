@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FOSTP — Responsable d'unité</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/fostp.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <span class="logo">F</span>
+      <div>
+        <div class="brand-name">FOSTP</div>
+        <div class="brand-sub">Responsable d'unité</div>
+      </div>
+    </a>
+    <nav>
+      <div class="nav-sep">Pilotage</div>
+      <button class="nav-link active" data-view="queue" data-title="File de l'unité" data-sub="Le RDV n’est définitif qu’après votre visa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        File RDV
+      </button>
+      <button class="nav-link" data-view="specialities" data-title="Spécialités de l'unité" data-sub="Attacher des spécialités à Hay Riad — Rabat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        Spécialités
+      </button>
+      <button class="nav-link" data-view="stocks" data-title="Stocks de l'unité" data-sub="Consommables et matériel — Unité Hay Riad">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Stocks
+      </button>
+      <button class="nav-link" data-view="planning" data-title="Planning" data-sub="Disponibilités des médecins de l'unité">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Planning
+      </button>
+      <button class="nav-link" data-view="stats" data-title="Bilans" data-sub="Statistiques de l'unité Hay Riad — Rabat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 17V9m5 8V6m5 11v-4"/></svg>
+        Bilans
+      </button>
+      <div class="nav-sep">Unité</div>
+      <button class="nav-link" data-view="team" data-title="Équipe & comptes" data-sub="Unité médicale — Rabat — Hay Riad">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Équipe
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      <p class="sidebar-note">Unité Hay Riad — Rabat</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="crumb">Responsable d'unité &gt; <strong id="crumbCurrent">File de l'unité</strong></div>
+      <div class="user-chip">
+        <span>Resp. Hay Riad</span>
+        <div class="avatar">RH</div>
+      </div>
+    </div>
+    <h1 class="page-title" id="pageTitle">File de l'unité</h1>
+    <p class="page-sub" id="pageSub">Le RDV n’est définitif qu’après votre visa</p>
+
+    <section id="queue" class="view active">
+      <p class="count-line" id="queueCount">0 rendez-vous</p>
+      <div id="queuePending"></div>
+      <div id="queueDone"></div>
+    </section>
+
+    <section id="specialities" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Spécialités rattachées à l'unité</h2>
+          <button class="btn btn-primary" data-open="modalSpec">+ Ajouter une spécialité</button>
+        </div>
+        <table>
+          <thead><tr><th>Nom</th><th>État</th><th></th></tr></thead>
+          <tbody id="tblSpecs"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="stocks" class="view">
+      <div class="stock-tabs seg">
+        <button type="button" class="active" data-stock="consumables">Produits consommables</button>
+        <button type="button" data-stock="equipment">Matériel & équipements</button>
+      </div>
+      <div class="stock-pane active" id="paneConsumables">
+        <div class="panel">
+          <table>
+            <thead><tr><th>Référence / catégorie</th><th>Désignation</th><th>Quantité</th><th>Actions</th></tr></thead>
+            <tbody id="tblConsumables"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="stock-pane" id="paneEquipment">
+        <div class="panel">
+          <table>
+            <thead><tr><th>Réf / catégorie</th><th>Désignation</th><th>Qté</th><th>En service</th><th>Maintenance</th><th>Affectation</th><th>Actions</th></tr></thead>
+            <tbody id="tblEquipment"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="planning" class="view">
+      <div class="slot-grid" id="planSlots"></div>
+    </section>
+
+    <section id="stats" class="view">
+      <div class="stats" id="unitStats"></div>
+      <div class="dash-grid">
+        <div class="panel">
+          <div class="panel-head"><h2>Activité récente</h2></div>
+          <div class="chart-ph"><div class="chart-line"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Alertes</h2></div>
+          <div class="alert-box" id="unitAlert">Aucune alerte.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="team" class="view">
+      <div class="seg" style="margin-bottom:14px">
+        <button type="button" class="active" data-team="doctors" id="tabDocs">Médecins</button>
+        <button type="button" data-team="secretaries" id="tabSecs">Secrétaires</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px">
+        <button class="btn btn-primary" data-open="modalDoctor" id="btnAddDoc">+ Créer un médecin</button>
+        <button class="btn btn-primary" data-open="modalSec" id="btnAddSec" style="display:none">+ Créer une secrétaire</button>
+      </div>
+      <div id="teamList"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modalSpec">
+  <div class="modal">
+    <h3>Ajouter une spécialité à l'unité</h3>
+    <form id="formSpec">
+      <div class="form-group"><label>Nom</label><input name="name" required placeholder="ex: Médecine générale"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+        <button class="btn btn-primary">Attacher à l'unité</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalDoctor">
+  <div class="modal">
+    <h3>Créer un médecin</h3>
+    <p style="padding:8px 20px 0;font-size:.85rem;color:#64748b">Profil médical + compte — Unité Hay Riad — Rabat</p>
+    <form id="formDoctor">
+      <div class="form-row">
+        <div class="form-group"><label>Prénom</label><input name="firstName" required></div>
+        <div class="form-group"><label>Nom</label><input name="lastName" required placeholder="ex: Alaoui"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Spécialité</label><select name="speciality" id="selDocSpec"></select></div>
+        <div class="form-group"><label>Téléphone</label><input name="phone" placeholder="06…"></div>
+      </div>
+      <div class="form-group"><label>N° inscription Ordre des médecins</label><input name="ordre"></div>
+      <div class="form-group"><label>Email professionnel</label><input type="email" name="email" required></div>
+      <div class="form-row">
+        <div class="form-group"><label>Identifiant</label><input name="login" placeholder="prenom.nom"></div>
+        <div class="form-group"><label>Mot de passe temporaire</label><input name="password" id="tmpPass" value="z@dd8j6VQL"></div>
+      </div>
+      <p style="font-size:.78rem;color:#64748b;margin-bottom:10px">Le médecin devra le changer à la première connexion.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+        <button class="btn btn-primary">Créer le profil & le compte</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalSec">
+  <div class="modal">
+    <h3>Créer une secrétaire</h3>
+    <form id="formSec">
+      <div class="form-row">
+        <div class="form-group"><label>Prénom</label><input name="firstName" required></div>
+        <div class="form-group"><label>Nom</label><input name="lastName" required></div>
+      </div>
+      <div class="form-group"><label>Email professionnel</label><input type="email" name="email" required></div>
+      <div class="form-group"><label>Téléphone</label><input name="phone"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+        <button class="btn btn-primary">Créer le profil</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="js/data.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
+<script src="js/responsable-unite.js?v=16"></script>
+</body>
+</html>

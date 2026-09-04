@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FOSTP — Médecin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/fostp.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <span class="logo">F</span>
+      <div>
+        <div class="brand-name">FOSTP</div>
+        <div class="brand-sub">Espace médecin</div>
+      </div>
+    </a>
+    <nav>
+      <div class="nav-sep">Mon activité</div>
+      <button class="nav-link active" data-view="availability" data-title="Mes disponibilités" data-sub="Créneaux saisis par la secrétaire pour votre agenda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Disponibilités
+      </button>
+      <button class="nav-link" data-view="appointments" data-title="Mes rendez-vous" data-sub="Vos consultations planifiées">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Rendez-vous
+      </button>
+      <button class="nav-link" data-view="notes" data-title="Notes médicales" data-sub="Patient · rendez-vous · note clinique">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
+        Notes
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      <p class="sidebar-note">Dr. Youssef El Fassi · Cardiologie<br>Unité Hay Riad - Rabat</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="crumb">Médecin &gt; <strong id="crumbCurrent">Disponibilités</strong></div>
+      <div class="user-chip">
+        <span>Dr. El Fassi</span>
+        <div class="avatar">YE</div>
+      </div>
+    </div>
+    <h1 class="page-title" id="pageTitle">Mes disponibilités</h1>
+    <p class="page-sub" id="pageSub">Créneaux saisis par la secrétaire pour votre agenda</p>
+
+    <section id="availability" class="view active">
+      <div class="stats">
+        <div class="stat"><div class="stat-ic ic-blue"></div><div><div class="l">Créneaux ouverts</div><div class="n" id="nAvail">0</div></div></div>
+        <div class="stat"><div class="stat-ic ic-tan"></div><div><div class="l">Rendez-vous à venir</div><div class="n" id="nToday">0</div></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Planning Dr. Youssef El Fassi</h2></div>
+        <div class="slot-grid" id="slots"></div>
+      </div>
+    </section>
+
+    <section id="appointments" class="view">
+      <p class="count-line" id="rdvCount">0 rendez-vous</p>
+      <div id="rdvList"></div>
+    </section>
+
+    <section id="notes" class="view">
+      <div class="panel-head" style="border:0;padding:0 0 14px">
+        <h2 style="font-size:1rem">Notes cliniques</h2>
+        <button class="btn btn-primary" data-open="modalNote">+ Nouvelle note</button>
+      </div>
+      <div id="noteList"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modalNote">
+  <div class="modal">
+    <h3>Nouvelle note</h3>
+    <form id="formNote">
+      <div class="form-group"><label>Rendez-vous</label><select name="appointment" id="selApptNote" required></select></div>
+      <div class="form-group"><label>Notes</label><textarea name="content" rows="5" required placeholder="Observations, diagnostic, traitement…"></textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+        <button class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="js/data.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
+<script src="js/doctor.js?v=8"></script>
+</body>
+</html>

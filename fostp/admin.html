@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FOSTP — Administration</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/fostp.css?v=9">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <span class="logo">F</span>
+      <div>
+        <div class="brand-name">FOSTP</div>
+        <div class="brand-sub">Administration générale</div>
+      </div>
+    </a>
+
+    <nav>
+      <div class="nav-sep">Vue d'ensemble</div>
+      <button class="nav-link active" data-view="dashboard" data-title="Tableau de bord général" data-sub="Vue d’ensemble de l’activité du système FOSTP – Gestion médicale.">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Tableau de bord
+      </button>
+
+      <div class="nav-sep">Configuration</div>
+      <button class="nav-link" data-view="units" data-title="Unités" data-sub="Organiser les unités de la clinique">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+        Unités
+      </button>
+      <button class="nav-link" data-view="specialities" data-title="Spécialités" data-sub="Attacher chaque spécialité à une ou plusieurs unités">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        Spécialités
+      </button>
+      <button class="nav-link" data-view="doctors" data-title="Médecins" data-sub="Gérer les médecins par unité">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Médecins
+      </button>
+      <button class="nav-link" data-view="secretaries" data-title="Secrétaires" data-sub="Gérer les secrétaires">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Secrétaires
+      </button>
+      <button class="nav-link" data-view="patients" data-title="Patients" data-sub="Créer et lister les patients">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Patients
+      </button>
+
+      <div class="nav-sep">Pilotage</div>
+      <button class="nav-link" data-view="appointments" data-title="Rendez-vous" data-sub="Tous les rendez-vous — créer ou annuler">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Rendez-vous
+      </button>
+      <button class="nav-link" data-view="availabilities" data-title="Disponibilités des médecins" data-sub="Créneaux ouverts par médecin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Disponibilités des médecins
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p class="sidebar-note">Données de démonstration — prototype HTML. Confidentialité médicale.</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="crumb">Administration générale &gt; <strong id="crumbCurrent">Tableau de bord</strong></div>
+      <div class="user-chip">
+        <span>Administrateur SGA</span>
+        <div class="avatar">SA</div>
+      </div>
+    </div>
+
+    <h1 class="page-title" id="pageTitle">Tableau de bord général</h1>
+    <p class="page-sub" id="pageSub">Vue d’ensemble de l’activité du système FOSTP – Gestion médicale.</p>
+
+    <section id="dashboard" class="view active">
+      <div class="filters">
+        <span class="lab">Filtres</span>
+        <select id="dashUnit"><option value="">Toutes les unités</option></select>
+        <select><option>Ce mois</option><option>Aujourd’hui</option><option>Cette semaine</option></select>
+        <button class="link-btn" type="button" id="btnRefresh">↻ Actualiser</button>
+        <button class="link-btn" type="button" id="btnExport">⤓ Exporter</button>
+      </div>
+
+      <div class="stats" id="adminStats"></div>
+
+      <div class="dash-grid">
+        <div class="panel">
+          <div class="panel-head"><h2>Évolution des rendez-vous (6 derniers mois)</h2></div>
+          <div class="chart-ph"><div class="chart-line"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Alertes</h2></div>
+          <div class="alert-box" id="dashAlert">Aucune alerte.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="units" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Liste des unités</h2>
+          <button class="btn btn-primary" id="btnNewUnit">+ Nouvelle unité</button>
+        </div>
+        <table id="tblUnits"><thead><tr><th>Unité médicale</th><th>Ville</th><th>Description</th><th>État</th><th></th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <section id="specialities" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Spécialités par unité</h2>
+          <div class="toolbar">
+            <select class="search" id="filterSpecUnit"><option value="">Toutes les unités</option></select>
+            <button class="btn btn-primary" id="btnNewSpec">+ Nouvelle spécialité</button>
+          </div>
+        </div>
+        <table id="tblSpecs"><thead><tr><th>Nom</th><th>Unités</th><th>État</th><th></th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <section id="doctors" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Médecins</h2>
+          <div class="toolbar">
+            <input class="search" id="qDoctors" placeholder="Rechercher…">
+            <button class="btn btn-primary" id="btnNewDoctor">+ Nouveau médecin</button>
+          </div>
+        </div>
+        <table id="tblDoctors"><thead><tr><th>Nom</th><th>Email</th><th>Tél</th><th>Spécialité</th><th>Unité</th><th>État</th><th></th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <section id="secretaries" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Secrétaires</h2>
+          <div class="toolbar">
+            <input class="search" id="qSec" placeholder="Rechercher…">
+            <button class="btn btn-primary" id="btnNewSec">+ Nouvelle secrétaire</button>
+          </div>
+        </div>
+        <table id="tblSec"><thead><tr><th>Nom</th><th>Email</th><th>Tél</th><th>Unité</th><th>État</th><th></th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <section id="patients" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Patients</h2>
+          <div class="toolbar">
+            <input class="search" id="qPatients" placeholder="Rechercher…">
+            <button class="btn btn-primary" id="btnNewPatient">+ Nouveau patient</button>
+          </div>
+        </div>
+        <table id="tblPatients"><thead><tr><th>Nom</th><th>Email</th><th>CIN</th><th>Tél</th><th>Groupe</th><th>État</th><th></th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <section id="appointments" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Rendez-vous</h2>
+          <button class="btn btn-primary" data-open="modalAppt">+ Créer un rendez-vous</button>
+        </div>
+        <table id="tblAppts"><thead><tr><th>Patient</th><th>Médecin</th><th>Date</th><th>Heure</th><th>Statut</th><th></th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <section id="availabilities" class="view">
+      <div class="panel">
+        <div class="panel-head" style="flex-wrap:wrap">
+          <h2>Disponibilités des médecins</h2>
+          <div class="toolbar">
+            <input class="search" id="qDoctorAvail" placeholder="Rechercher un médecin…" type="search">
+            <select class="search" id="filterAvailMonth">
+              <option value="">Tous les mois</option>
+              <option value="2026-09">Septembre 2026</option>
+              <option value="2026-10">Octobre 2026</option>
+              <option value="2026-11">Novembre 2026</option>
+            </select>
+            <select class="search" id="filterAvailSpec"><option value="">Toutes les spécialités</option></select>
+            <select class="search" id="filterAvailUnit"><option value="">Toutes les unités</option></select>
+          </div>
+        </div>
+        <div class="slot-grid" id="slots"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modalUnit">
+  <div class="modal">
+    <h3 id="unitModalTitle">Nouvelle unité médicale</h3>
+    <form id="formUnit">
+      <input type="hidden" name="id" id="unitId">
+      <div class="form-row">
+        <div class="form-group"><label>Quartier / site</label><input name="site" id="unitSite" placeholder="Hay Riad" required></div>
+        <div class="form-group"><label>Ville</label><input name="city" id="unitCity" placeholder="Rabat" required></div>
+      </div>
+      <p style="font-size:.8rem;color:#64748b;margin:-4px 0 12px">Le nom sera : Unité Hay Riad - Rabat</p>
+      <div class="form-group"><label>Description</label><textarea name="description" id="unitDesc" rows="3"></textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+        <button class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalSpec">
+  <div class="modal">
+    <h3 id="specModalTitle">Nouvelle spécialité</h3>
+    <form id="formSpec">
+      <input type="hidden" name="id" id="specId">
+      <div class="form-group"><label>Nom</label><input name="name" id="specName" required></div>
+      <div class="form-group">
+        <label>Attacher à une ou plusieurs unités</label>
+        <div class="check-list" id="specUnits"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+        <button class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalDoctor">
+  <div class="modal">
+    <h3 id="doctorModalTitle">Nouveau médecin</h3>
+    <form id="formDoctor">
+      <input type="hidden" name="id" id="doctorId">
+      <div class="form-row">
+        <div class="form-group"><label>Prénom</label><input name="firstName" id="docFirstName" required></div>
+        <div class="form-group"><label>Nom</label><input name="lastName" id="docLastName" required></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Email</label><input type="email" name="email" id="docEmail" required></div>
+        <div class="form-group"><label>Numéro de téléphone</label><input type="tel" name="phone" id="docPhone" placeholder="06XXXXXXXX" required></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Spécialité</label><select name="speciality" id="selDocSpec"></select></div>
+        <div class="form-group"><label>Unité</label><select name="unit" id="selDocUnit"></select></div>
+      </div>
+      <div class="form-group">
+        <label>Mot de passe temporaire</label>
+        <div class="input-with-action">
+          <input type="text" name="password" id="docPassword" required autocomplete="new-password">
+          <button type="button" class="btn btn-sm btn-ghost" id="btnGenDocPass">Générer</button>
+        </div>
+      </div>
+      <p class="field-hint">Premier mot de passe pour se connecter. Le médecin pourra le changer ensuite.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+        <button class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalSec">
+  <div class="modal">
+    <h3 id="secModalTitle">Nouvelle secrétaire</h3>
+    <form id="formSec">
+      <input type="hidden" name="id" id="secId">
+      <div class="form-row">
+        <div class="form-group"><label>Prénom</label><input name="firstName" id="secFirstName" required></div>
+        <div class="form-group"><label>Nom</label><input name="lastName" id="secLastName" required></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Email</label><input type="email" name="email" id="secEmail" required></div>
+        <div class="form-group"><label>Numéro de téléphone</label><input type="tel" name="phone" id="secPhone" placeholder="06XXXXXXXX" required></div>
+      </div>
+      <div class="form-group"><label>Unité</label><select name="unit" id="selSecUnit"></select></div>
+      <div class="form-group">
+        <label>Mot de passe temporaire</label>
+        <div class="input-with-action">
+          <input type="text" name="password" id="secPassword" required autocomplete="new-password">
+          <button type="button" class="btn btn-sm btn-ghost" id="btnGenSecPass">Générer</button>
+        </div>
+      </div>
+      <p class="field-hint">Premier mot de passe pour se connecter. La secrétaire pourra le changer ensuite.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+        <button class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalPatient">
+  <div class="modal">
+    <h3 id="patientModalTitle">Nouveau patient</h3>
+    <form id="formPatient">
+      <input type="hidden" name="id" id="patientId">
+      <div class="form-row">
+        <div class="form-group"><label>Prénom</label><input name="firstName" id="patFirstName" required></div>
+        <div class="form-group"><label>Nom</label><input name="lastName" id="patLastName" required></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" name="email" id="patEmail" required></div>
+      <div class="form-row">
+        <div class="form-group"><label>CIN</label><input name="cin" id="patCin" required></div>
+        <div class="form-group"><label>Téléphone</label><input name="phone" id="patPhone"></div>
+      </div>
+      <div class="form-group"><label>Groupe sanguin</label>
+        <select name="blood" id="patBlood"><option>O+</option><option>A+</option><option>B+</option><option>AB+</option><option>O-</option></select>
+      </div>
+      <div class="form-group">
+        <label>Mot de passe temporaire</label>
+        <div class="input-with-action">
+          <input type="text" name="password" id="patPassword" required autocomplete="new-password">
+          <button type="button" class="btn btn-sm btn-ghost" id="btnGenPatPass">Générer</button>
+        </div>
+      </div>
+      <p class="field-hint">Premier mot de passe pour se connecter. Le patient pourra le changer ensuite.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+        <button class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalAppt">
+  <div class="modal">
+    <h3>Créer un rendez-vous</h3>
+    <form id="formAppt">
+      <div class="form-group"><label>Patient</label><select name="patient" id="selPatient"></select></div>
+      <div class="form-group"><label>Médecin</label><select name="doctor" id="selDoctor"></select></div>
+      <div class="form-row">
+        <div class="form-group"><label>Date</label><input type="date" name="date" required></div>
+        <div class="form-group"><label>Heure</label><input type="time" name="time" required></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+        <button class="btn btn-primary">Créer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="js/data.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
+<script src="js/admin.js?v=9"></script>
+</body>
+</html>
