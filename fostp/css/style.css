@@ -5,25 +5,32 @@
   --green: #10b981;
   --green-d: #059669;
   --green-soft: #e7f8f1;
+  --gold: #f59e0b;
+  --gold-soft: #fff4d6;
   --ink: #0f1e34;
   --slate: #475569;
   --muted: #64748b;
-  --line: #e8edf5;
-  --soft: #f6f8fc;
+  --line: #e5edf8;
+  --soft: #f5f8fe;
   --white: #fff;
   --danger: #dc2626;
   --danger-soft: #fdecea;
   --warn: #d97706;
   --warn-soft: #fff7ed;
   --sidebar: #0d1b31;
-  --radius: 14px;
+  --shadow-sm: 0 18px 40px -28px rgba(15, 30, 52, 0.22);
+  --shadow-md: 0 24px 60px -32px rgba(15, 30, 52, 0.28);
+  --radius: 18px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 body {
-  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--soft);
+  font-family: "Tajawal", "Segoe UI", Arial, sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.1), transparent 28%),
+    radial-gradient(circle at top right, rgba(245, 158, 11, 0.12), transparent 24%),
+    linear-gradient(180deg, #f8fbff 0%, #f3f7fd 100%);
   color: var(--ink);
   line-height: 1.5;
 }
@@ -31,7 +38,8 @@ a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; }
 img { max-width: 100%; }
 
-h1, h2, h3, .brand, .page-title { font-family: Lora, Georgia, serif; }
+h1, h2, h3, .brand, .page-title, .role-card h2 { font-family: "Tajawal", "Segoe UI", Arial, sans-serif; }
+.hub-brand-logo { width: min(250px, 72vw); height: auto; display: block; margin-bottom: 18px; border-radius: 10px; }
 
 .app { display: flex; min-height: 100vh; }
 
@@ -54,11 +62,11 @@ h1, h2, h3, .brand, .page-title { font-family: Lora, Georgia, serif; }
   margin-bottom: 26px;
   padding: 0 8px;
 }
-.brand span { color: #6ee7b7; }
+.brand span { color: var(--gold); }
 .logo {
   width: 40px; height: 40px; border-radius: 12px;
   display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--blue), var(--green));
+  background: linear-gradient(135deg, var(--blue), #60a5fa 62%, var(--gold));
 }
 .role-pill {
   margin: 0 8px 22px;
@@ -148,7 +156,7 @@ h1, h2, h3, .brand, .page-title { font-family: Lora, Georgia, serif; }
   cursor: pointer; transition: .2s; text-align: left; width: 100%;
 }
 .action:hover { transform: translateY(-4px); box-shadow: 0 18px 36px -22px rgba(15,30,52,.35); }
-.action h3 { font-size: 1.02rem; margin: 8px 0 4px; font-family: Inter, sans-serif; }
+.action h3 { font-size: 1.02rem; margin: 8px 0 4px; font-family: "Tajawal", "Segoe UI", Arial, sans-serif; }
 .action p { color: var(--muted); font-size: .86rem; }
 .action .go { color: var(--blue); font-weight: 600; font-size: .85rem; margin-top: 10px; display: inline-block; }
 
@@ -226,32 +234,73 @@ tbody tr:hover { background: var(--soft); }
 /* ---- Hub / landing ---- */
 .hub { min-height: 100vh; }
 .hub-hero {
-  color: #fff; padding: 56px 28px 90px; position: relative; overflow: hidden;
-  background: linear-gradient(150deg, rgba(11,27,49,.94), rgba(20,71,127,.86) 55%, rgba(5,150,105,.55));
+  color: #fff; padding: 64px 28px 104px; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, rgba(15, 30, 52, 0.97), rgba(37, 99, 235, 0.88) 58%, rgba(245, 158, 11, 0.62));
+}
+.hub-hero::before {
+  content: "";
+  position: absolute;
+  inset: auto -10% -48% auto;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 65%);
+}
+.hub-hero::after {
+  content: "";
+  position: absolute;
+  inset: 22px auto auto -80px;
+  width: 240px;
+  height: 240px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
 }
 .hub-hero .wrap { max-width: 1100px; margin: 0 auto; }
-.hub-hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 12px 0 10px; }
+.hub-hero h1 {
+  font-size: clamp(2.35rem, 4vw, 3.5rem);
+  margin: 14px 0 12px;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
 .hub-hero p { max-width: 560px; color: rgba(255,255,255,.86); }
 .roles {
-  max-width: 1100px; margin: -48px auto 60px; padding: 0 28px;
+  max-width: 1100px; margin: -62px auto 60px; padding: 0 28px;
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
 }
 .role-card {
-  background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px;
-  box-shadow: 0 20px 44px -28px rgba(15,30,52,.45); transition: .2s;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 24px;
+  padding: 24px;
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-md);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
 }
-.role-card:hover { transform: translateY(-6px); }
+.role-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 28px 60px -30px rgba(15, 30, 52, 0.38);
+  border-color: rgba(37, 99, 235, 0.22);
+}
 .role-card .tag {
   font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
   color: var(--blue); margin-bottom: 8px;
 }
-.role-card h2 { font-size: 1.35rem; margin-bottom: 8px; }
+.role-card h2 {
+  font-size: 1.55rem;
+  margin-bottom: 10px;
+  color: var(--ink);
+  line-height: 1.05;
+}
 .role-card ul { color: var(--muted); font-size: .88rem; padding-left: 18px; margin: 12px 0 18px; }
 .role-card li { margin-bottom: 5px; }
+.role-card .btn {
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+}
 
 .patient-hero {
   color: #fff; border-radius: 20px; padding: 36px 32px; margin-bottom: 22px;
-  background: linear-gradient(150deg, rgba(11,27,49,.94), rgba(20,71,127,.8) 55%, rgba(5,150,105,.5));
+  background: linear-gradient(150deg, rgba(11,27,49,.94), rgba(20,71,127,.8) 55%, rgba(245,158,11,.5));
 }
 .patient-hero h1 { font-size: 2rem; margin-bottom: 8px; }
 .patient-hero p { color: rgba(255,255,255,.86); margin-bottom: 18px; }
@@ -276,4 +325,6 @@ tbody tr:hover { background: var(--soft); }
   .sidebar { width: 100%; }
   .roles { grid-template-columns: 1fr; }
   .main { padding: 18px; }
+  .hub-hero { padding: 48px 20px 92px; }
+  .hub-hero h1 { font-size: 2.3rem; }
 }
