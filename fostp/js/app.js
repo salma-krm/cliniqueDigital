@@ -62,6 +62,38 @@
   }
 
   const PDF_STORE_KEY = "fostp_consult_pdfs";
+  const APPOINTMENTS_STORE_KEY = "fostp_appointments";
+  const RECORDS_STORE_KEY = "fostp_medical_records";
+  const STOCK_STORE_KEY = "fostp_stock";
+
+  try {
+    const savedAppointments = JSON.parse(localStorage.getItem(APPOINTMENTS_STORE_KEY) || "null");
+    if (Array.isArray(savedAppointments)) window.KC_DATA.appointments = savedAppointments;
+    const savedRecords = JSON.parse(localStorage.getItem(RECORDS_STORE_KEY) || "null");
+    if (Array.isArray(savedRecords)) window.KC_DATA.records = savedRecords;
+    const savedStock = JSON.parse(localStorage.getItem(STOCK_STORE_KEY) || "null");
+    if (savedStock && Array.isArray(savedStock.consumables) && Array.isArray(savedStock.equipment)) {
+      window.KC_DATA.consumables = savedStock.consumables;
+      window.KC_DATA.equipment = savedStock.equipment;
+    }
+  } catch (e) {
+    localStorage.removeItem(APPOINTMENTS_STORE_KEY);
+    localStorage.removeItem(RECORDS_STORE_KEY);
+    localStorage.removeItem(STOCK_STORE_KEY);
+  }
+
+  function saveAppointments() {
+    localStorage.setItem(APPOINTMENTS_STORE_KEY, JSON.stringify(window.KC_DATA.appointments));
+  }
+  function saveRecords() {
+    localStorage.setItem(RECORDS_STORE_KEY, JSON.stringify(window.KC_DATA.records));
+  }
+  function saveStock() {
+    localStorage.setItem(STOCK_STORE_KEY, JSON.stringify({
+      consumables: window.KC_DATA.consumables,
+      equipment: window.KC_DATA.equipment
+    }));
+  }
 
   const consultPdf = {
     all() {
@@ -96,6 +128,9 @@
     nextId,
     bindSearch,
     consultPdf,
+    saveAppointments,
+    saveRecords,
+    saveStock,
     data: window.KC_DATA
   };
 })();

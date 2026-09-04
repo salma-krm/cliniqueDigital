@@ -217,6 +217,7 @@ h1, h2, h3, .brand-name, .page-title, .welcome-card h2, .panel-head h2 {
 }
 #billStats .stat .l { margin: 0; }
 
+
 .dash-grid { display: grid; grid-template-columns: 1.4fr .9fr; gap: 14px; }
 .panel {
   background: rgba(255, 255, 255, 0.96);
@@ -356,9 +357,11 @@ button[data-eq-edit]:hover {
 }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 
-.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; padding: 16px; }
-.slot { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #f8fafc; }
-.slot strong { display: block; color: var(--navy); margin-bottom: 4px; }
+.availability-table-wrap { overflow-x: auto; }
+.availability-table { min-width: 860px; }
+.availability-table td:first-child { color: var(--navy); }
+.availability-hours { color: var(--navy); font-weight: 700; white-space: nowrap; }
+.availability-table .empty { padding: 32px 16px; text-align: center; color: var(--muted); }
 
 .toast {
   position: fixed; right: 20px; bottom: 20px; background: var(--navy-d); color: #fff;
@@ -367,9 +370,27 @@ button[data-eq-edit]:hover {
 .toast.show { display: block; }
 
 /* Secretary agenda / cards */
-.cal-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
-.cal-nav { display: flex; align-items: center; gap: 10px; }
-.cal-nav h2 { font-size: 1.25rem; color: var(--navy); }
+.agenda-controls {
+  display: grid; grid-template-columns: minmax(190px, 1fr) minmax(165px, .7fr) auto;
+  align-items: end; gap: 0; margin-bottom: 18px; padding: 10px;
+  border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 255, 255, .94);
+  box-shadow: var(--shadow-sm);
+}
+.agenda-filter, .agenda-date-nav, .agenda-view-control { padding: 6px 14px; }
+.agenda-filter, .agenda-date-nav { border-right: 1px solid var(--line); }
+.agenda-filter, .agenda-view-control { display: flex; flex-direction: column; gap: 6px; }
+.agenda-filter .search { width: 100%; min-width: 0; border: 0; background: #f8fafc; font-weight: 600; }
+.agenda-control-label, .agenda-date-title label {
+  color: var(--muted); font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+}
+.agenda-date-nav { display: block; }
+.agenda-date-title { min-width: 0; }
+.agenda-date-title label { display: block; margin-bottom: 3px; }
+.agenda-date-title input {
+  width: 100%; border: 0; border-radius: var(--radius-sm); background: #f8fafc;
+  color: var(--navy); font: inherit; font-size: .9rem; font-weight: 700; padding: 8px 10px;
+}
+.agenda-date-title input:focus { outline: 2px solid #bfdbfe; }
 .seg { display: flex; gap: 6px; }
 .seg button { border: 1px solid var(--line); background: #fff; color: #334155; border-radius: 999px; padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: .84rem; }
 .seg button.active { background: var(--navy); color: #fff; border-color: var(--navy); }
@@ -388,6 +409,25 @@ button[data-eq-edit]:hover {
 .rdv-card .grow, .rec-card .grow { flex: 1; }
 .rec-side { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .rdv-actions, .rec-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.rdv-actions .btn-outline:disabled { cursor: not-allowed; opacity: .45; }
+.patient-record-group { margin-bottom: 16px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; box-shadow: var(--shadow-sm); }
+.patient-record-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 18px; background: var(--navy-soft); border-bottom: 1px solid #dbeafe; }
+.patient-record-head span { color: var(--blue); font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.patient-record-head h3 { margin: 2px 0; color: var(--navy); font-size: 1rem; }
+.patient-record-head p { margin: 0; color: var(--muted); font-size: .82rem; }
+.patient-record-head > strong { color: var(--navy); font-size: .82rem; white-space: nowrap; }
+.patient-record-list { padding: 10px; }
+.patient-record-list .rec-card { margin-bottom: 8px; }
+.patient-record-list .rec-card:last-child { margin-bottom: 0; }
+.reschedule-slots { display: flex; flex-wrap: wrap; gap: 8px; min-height: 38px; padding-top: 2px; }
+.reschedule-slots > span { color: var(--muted); font-size: .85rem; padding: 8px 0; }
+.reschedule-slot {
+  min-width: 62px; border: 1px solid var(--line); border-radius: 9px; background: #f8fafc;
+  color: var(--navy); font-size: .85rem; font-weight: 700; padding: 8px 10px; cursor: pointer;
+}
+.reschedule-slot:hover, .reschedule-slot.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+.modal-actions .btn:disabled { cursor: not-allowed; opacity: .5; }
+.stock-consumed-hint { margin: 8px 0 0; padding: 9px 10px; border-left: 3px solid #0f766e; border-radius: 0 8px 8px 0; background: #f0fdfa; color: #115e59; }
 .b-present { background: var(--navy-soft); color: var(--navy); }
 .b-check { background: var(--warn-soft); color: var(--warn-ink); }
 .b-absent { background: var(--red-soft); color: #991b1b; }
@@ -543,6 +583,9 @@ button[data-eq-edit]:hover {
   .stats { grid-template-columns: 1fr 1fr; }
   .dash-grid { grid-template-columns: 1fr; }
   .rdv-card, .rec-card { flex-wrap: wrap; }
+  .agenda-controls { grid-template-columns: 1fr 1fr; }
+  .agenda-date-nav { border-right: 0; }
+  .agenda-view-control { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); }
   .main { padding: 20px 20px 36px; }
 }
 @media (max-width: 768px) {
@@ -558,4 +601,11 @@ button[data-eq-edit]:hover {
   .main { padding: 18px 16px 30px; }
   .panel-head { align-items: flex-start; }
   .welcome-card, .welcome-visual { padding: 22px 20px; }
+  .agenda-controls { grid-template-columns: 1fr; gap: 0; padding: 8px; }
+  .agenda-filter, .agenda-date-nav { border-right: 0; border-bottom: 1px solid var(--line); }
+  .agenda-filter, .agenda-date-nav, .agenda-view-control { padding: 10px; }
+  .agenda-view-control { grid-column: auto; align-items: flex-start; flex-direction: column; border-top: 0; }
+  .patient-record-head { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .seg { width: 100%; }
+  .seg button { flex: 1; padding-inline: 8px; }
 }

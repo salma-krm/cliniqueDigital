@@ -40,16 +40,16 @@ window.KC_DATA = {
     { id: 11, patient: "Amal Khalil", doctor: "Dr. Cherkaoui", date: "2026-09-01", time: "10:30", status: "CONFIRMED" }
   ],
   records: [
-    { id: 1, patient: "Hassan Bakkali", ppr: "FTP-18492", doctor: "Dr. El Fassi", speciality: "Cardiologie", date: "2026-06-12", time: "10:00", docs: 3, acts: 3 },
-    { id: 2, patient: "Fatima Zahra Ouali", ppr: "FTP-18493", doctor: "Dr. El Fassi", speciality: "Cardiologie", date: "2026-09-01", time: "09:15", docs: 1, acts: 2 },
-    { id: 3, patient: "Leila Mansouri", ppr: "FTP-18491", doctor: "Dr. Cherkaoui", speciality: "Dermatologie", date: "2026-08-20", time: "14:30", docs: 2, acts: 1 },
-    { id: 4, patient: "Leila Mansouri", ppr: "FTP-18491", doctor: "Dr. El Fassi", speciality: "Cardiologie", date: "2026-06-15", time: "10:00", docs: 1, acts: 1 },
-    { id: 5, patient: "Leila Mansouri", ppr: "FTP-18491", doctor: "Dr. Cherkaoui", speciality: "Dermatologie", date: "2026-09-01", time: "09:00", docs: 0, acts: 0, cancelled: true }
+    { id: 1, patient: "Hassan Bakkali", cin: "IJ567890", doctor: "Dr. El Fassi", speciality: "Cardiologie", date: "2026-06-12", time: "10:00", docs: 3, acts: 3 },
+    { id: 2, patient: "Fatima Zahra Ouali", cin: "GH901234", doctor: "Dr. El Fassi", speciality: "Cardiologie", date: "2026-09-01", time: "09:15", docs: 1, acts: 2 },
+    { id: 3, patient: "Leila Mansouri", cin: "AB123456", doctor: "Dr. Cherkaoui", speciality: "Dermatologie", date: "2026-08-20", time: "14:30", docs: 2, acts: 1 },
+    { id: 4, patient: "Leila Mansouri", cin: "AB123456", doctor: "Dr. El Fassi", speciality: "Cardiologie", date: "2026-06-15", time: "10:00", docs: 1, acts: 1 },
+    { id: 5, patient: "Leila Mansouri", cin: "AB123456", doctor: "Dr. Cherkaoui", speciality: "Dermatologie", date: "2026-09-01", time: "09:00", docs: 0, acts: 0, cancelled: true }
   ],
   consumables: [
-    { id: 1, ref: "SERG-5ML", category: "Consommable", name: "Seringue stérile 5 ml", qty: 40 },
-    { id: 2, ref: "GANT-L100", category: "Consommable", name: "Gants latex taille L (boîte 100)", qty: 120 },
-    { id: 3, ref: "COMP-1010", category: "Consommable", name: "Compresses stériles 10 x 10 cm", qty: 85 }
+    { id: 1, ref: "SERG-5ML", category: "Consommable", name: "Seringue stérile 5 ml", qty: 40, consumed: 12 },
+    { id: 2, ref: "GANT-L100", category: "Consommable", name: "Gants latex taille L (boîte 100)", qty: 120, consumed: 38 },
+    { id: 3, ref: "COMP-1010", category: "Consommable", name: "Compresses stériles 10 x 10 cm", qty: 85, consumed: 20 }
   ],
   equipment: [
     { id: 1, ref: "LIT-STD-01", category: "Mobilier médical", name: "Lit médical standard", qty: 6, inService: 5, maintenance: 1, status: "MAINTENANCE", unit: "Unité Hay Riad - Rabat" },
