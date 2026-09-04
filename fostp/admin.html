@@ -45,7 +45,11 @@
       </button>
 
       <div class="nav-sep">Pilotage</div>
-      <button class="nav-link" data-view="appointments" data-title="Rendez-vous" data-sub="Tous les rendez-vous — créer ou annuler">
+      <button class="nav-link" data-view="stocks" data-title="Gestion des stocks" data-sub="Consommables et matériel par unité">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg>
+        Stocks
+      </button>
+      <button class="nav-link" data-view="appointments" data-title="Rendez-vous" data-sub="Consulter et annuler les rendez-vous">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         Rendez-vous
       </button>
@@ -54,10 +58,6 @@
         Disponibilités des médecins
       </button>
     </nav>
-
-    <div class="sidebar-foot">
-      <p class="sidebar-note">Données de démonstration — prototype HTML. Confidentialité médicale.</p>
-    </div>
   </aside>
 
   <main class="main">
@@ -153,13 +153,81 @@
       </div>
     </section>
 
+    <section id="stocks" class="view">
+      <div class="panel" style="margin-bottom:14px">
+        <div class="panel-head" style="flex-wrap:wrap">
+          <h2>Choisir l’unité</h2>
+          <div class="toolbar">
+            <select class="search" id="stockUnit" style="min-width:260px">
+              <option value="">Sélectionner une unité…</option>
+            </select>
+          </div>
+        </div>
+        <p class="count-line" id="stockHint" style="padding:0 16px 14px;margin:0">Sélectionnez une unité pour gérer son stock.</p>
+      </div>
+      <div id="stockContent" hidden>
+        <div class="stock-tabs seg">
+          <button type="button" class="active" data-stock="consumables">Produits consommables</button>
+          <button type="button" data-stock="equipment">Matériel & équipements</button>
+        </div>
+        <div class="stock-pane active" id="paneConsumables">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Produits consommables</h2>
+              <button type="button" class="btn btn-primary" id="btnAddConsumable">+ Ajouter un produit</button>
+            </div>
+            <table>
+              <thead><tr><th>Référence</th><th>Désignation</th><th>Qté de base</th><th>Qté consommée</th><th>Qté restante</th><th></th></tr></thead>
+              <tbody id="tblConsumables"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="stock-pane" id="paneEquipment">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Matériel & équipements</h2>
+              <button type="button" class="btn btn-primary" id="btnAddEquipment">+ Ajouter un matériel</button>
+            </div>
+            <table>
+              <thead><tr><th>Référence</th><th>Désignation</th><th>Qté</th><th>En service</th><th>Maintenance</th><th>Affectation</th><th></th></tr></thead>
+              <tbody id="tblEquipment"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="appointments" class="view">
       <div class="panel">
-        <div class="panel-head">
+        <div class="panel-head" style="flex-wrap:wrap">
           <h2>Rendez-vous</h2>
-          <button class="btn btn-primary" data-open="modalAppt">+ Créer un rendez-vous</button>
+          <div class="toolbar">
+            <input class="search" id="qAppts" placeholder="Rechercher patient, médecin…" type="search">
+            <select class="search" id="filterApptSpec"><option value="">Toutes les spécialités</option></select>
+            <select class="search" id="filterApptStatus">
+              <option value="">Tous les statuts</option>
+              <option value="PLANNED">Planifié</option>
+              <option value="CONFIRMED">Confirmé</option>
+              <option value="DONE">Terminé</option>
+              <option value="CANCELLED">Annulé</option>
+            </select>
+            <select class="search" id="filterApptUnit"><option value="">Toutes les unités</option></select>
+          </div>
         </div>
-        <table id="tblAppts"><thead><tr><th>Patient</th><th>Médecin</th><th>Date</th><th>Heure</th><th>Statut</th><th></th></tr></thead><tbody></tbody></table>
+        <table id="tblAppts">
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Médecin</th>
+              <th>Spécialité</th>
+              <th>Date</th>
+              <th>Heure</th>
+              <th>Statut</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </div>
     </section>
 
@@ -169,17 +237,25 @@
           <h2>Disponibilités des médecins</h2>
           <div class="toolbar">
             <input class="search" id="qDoctorAvail" placeholder="Rechercher un médecin…" type="search">
-            <select class="search" id="filterAvailMonth">
-              <option value="">Tous les mois</option>
-              <option value="2026-09">Septembre 2026</option>
-              <option value="2026-10">Octobre 2026</option>
-              <option value="2026-11">Novembre 2026</option>
-            </select>
+            <input class="search" id="filterAvailDate" type="date" title="Filtrer par date">
             <select class="search" id="filterAvailSpec"><option value="">Toutes les spécialités</option></select>
             <select class="search" id="filterAvailUnit"><option value="">Toutes les unités</option></select>
           </div>
         </div>
-        <div class="slot-grid" id="slots"></div>
+        <table id="tblAvail">
+          <thead>
+            <tr>
+              <th>Médecin</th>
+              <th>Spécialité</th>
+              <th>Unité</th>
+              <th>Date</th>
+              <th>Début</th>
+              <th>Fin</th>
+              <th>État</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </div>
     </section>
   </main>
@@ -318,28 +394,51 @@
   </div>
 </div>
 
-<div class="modal-bg" id="modalAppt">
+<div class="modal-bg" id="modalConsumable">
   <div class="modal">
-    <h3>Créer un rendez-vous</h3>
-    <form id="formAppt">
-      <div class="form-group"><label>Patient</label><select name="patient" id="selPatient"></select></div>
-      <div class="form-group"><label>Médecin</label><select name="doctor" id="selDoctor"></select></div>
+    <h3 id="consModalTitle">Modifier le produit</h3>
+    <form id="formConsumable">
+      <input type="hidden" name="id" id="consId">
+      <div class="form-group"><label>Référence</label><input name="ref" id="consRef" required></div>
+      <div class="form-group"><label>Désignation</label><input name="name" id="consName" required></div>
       <div class="form-row">
-        <div class="form-group"><label>Date</label><input type="date" name="date" required></div>
-        <div class="form-group"><label>Heure</label><input type="time" name="time" required></div>
+        <div class="form-group"><label>Quantité de base</label><input type="number" min="0" name="baseQty" id="consBaseQty" required></div>
+        <div class="form-group"><label>Quantité consommée</label><input type="number" min="0" name="consumed" id="consConsumed" required></div>
       </div>
+      <div class="form-group"><label>Quantité restante</label><input type="number" id="consRemaining" readonly></div>
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" data-close>Annuler</button>
-        <button class="btn btn-primary">Créer</button>
+        <button class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalEquipment">
+  <div class="modal">
+    <h3 id="eqModalTitle">Modifier le matériel</h3>
+    <form id="formEquipment">
+      <input type="hidden" name="id" id="eqId">
+      <div class="form-group"><label>Référence</label><input name="ref" id="eqRef" required></div>
+      <div class="form-group"><label>Désignation</label><input name="name" id="eqName" required></div>
+      <div class="form-row">
+        <div class="form-group"><label>Quantité</label><input type="number" min="0" name="qty" id="eqQty" required></div>
+        <div class="form-group"><label>En service</label><input type="number" min="0" name="inService" id="eqInService" readonly></div>
+      </div>
+      <div class="form-group"><label>En maintenance / panne</label><input type="number" min="0" name="maintenance" id="eqMaintenance" required></div>
+      <div class="form-group"><label>Affectation (unité)</label><select name="unit" id="eqUnit"></select></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+        <button class="btn btn-primary">Enregistrer</button>
       </div>
     </form>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="js/data.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
-<script src="js/admin.js?v=9"></script>
+<script src="js/data.js?v=22"></script>
+<script src="js/app.js?v=20"></script>
+<script src="js/admin.js?v=28"></script>
 <script src="js/shell.js?v=1"></script>
 </body>
 </html>

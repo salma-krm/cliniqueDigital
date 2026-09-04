@@ -9,23 +9,34 @@
 
   function fillUnitSelects() {
     const opts = D.units.filter((u) => u.active !== false).map((u) => '<option value="' + u.name + '">' + u.name + "</option>").join("");
-    ["dashUnit", "filterSpecUnit", "selDocUnit", "selSecUnit", "filterAvailUnit"].forEach((id) => {
+    ["dashUnit", "filterSpecUnit", "selDocUnit", "selSecUnit", "filterAvailUnit", "stockUnit", "filterApptUnit"].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
       const prev = el.value;
-      const keep = el.id === "dashUnit" || el.id === "filterSpecUnit" || el.id === "filterAvailUnit";
-      el.innerHTML = (keep ? '<option value="">Toutes les unités</option>' : "") + opts;
+      const keep = el.id === "dashUnit" || el.id === "filterSpecUnit" || el.id === "filterAvailUnit" || el.id === "filterApptUnit";
+      const stockFirst = el.id === "stockUnit";
+      el.innerHTML = (keep ? '<option value="">Toutes les unités</option>' : "") +
+        (stockFirst ? '<option value="">Sélectionner une unité…</option>' : "") + opts;
       if ([...el.options].some((o) => o.value === prev)) el.value = prev;
     });
     document.getElementById("selDocSpec").innerHTML = D.specialities.filter((s) => s.active !== false)
       .map((s) => "<option>" + s.name + "</option>").join("");
-    document.getElementById("selDoctor").innerHTML = D.doctors.map((d) => "<option>Dr. " + d.lastName + "</option>").join("");
-    document.getElementById("selPatient").innerHTML = D.patients.filter((p) => p.active !== false).map((p) => "<option>" + p.firstName + " " + p.lastName + "</option>").join("");
-    const specSel = document.getElementById("filterAvailSpec");
-    const specPrev = specSel.value;
-    specSel.innerHTML = '<option value="">Toutes les spécialités</option>' +
-      D.specialities.filter((s) => s.active !== false).map((s) => "<option>" + s.name + "</option>").join("");
-    if ([...specSel.options].some((o) => o.value === specPrev)) specSel.value = specPrev;
+    const selDoctor = document.getElementById("selDoctor");
+    if (selDoctor) {
+      selDoctor.innerHTML = D.doctors.map((d) => "<option>Dr. " + d.lastName + "</option>").join("");
+    }
+    const selPatient = document.getElementById("selPatient");
+    if (selPatient) {
+      selPatient.innerHTML = D.patients.filter((p) => p.active !== false).map((p) => "<option>" + p.firstName + " " + p.lastName + "</option>").join("");
+    }
+    ["filterAvailSpec", "filterApptSpec"].forEach((id) => {
+      const specSel = document.getElementById(id);
+      if (!specSel) return;
+      const specPrev = specSel.value;
+      specSel.innerHTML = '<option value="">Toutes les spécialités</option>' +
+        D.specialities.filter((s) => s.active !== false).map((s) => "<option>" + s.name + "</option>").join("");
+      if ([...specSel.options].some((o) => o.value === specPrev)) specSel.value = specPrev;
+    });
   }
 
   function specUnitBoxes(selected) {
@@ -125,44 +136,225 @@
     ).join("");
   }
 
+  function apptDoctor(a) {
+    return D.doctors.find((d) => a.doctor.includes(d.lastName)) || null;
+  }
+
+  function apptSpeciality(a) {
+    if (a.speciality) return a.speciality;
+    const doc = apptDoctor(a);
+    return doc ? doc.speciality : "—";
+  }
+
   function renderAppts() {
-    document.querySelector("#tblAppts tbody").innerHTML = D.appointments.map((a) =>
-      "<tr><td>" + a.patient + "</td><td>" + a.doctor + "</td><td>" + a.date + "</td><td>" + a.time + "</td>" +
+    const q = (document.getElementById("qAppts")?.value || "").trim().toLowerCase();
+    const spec = document.getElementById("filterApptSpec")?.value || "";
+    const status = document.getElementById("filterApptStatus")?.value || "";
+    const unit = document.getElementById("filterApptUnit")?.value || "";
+    const list = D.appointments.filter((a) => {
+      const doc = apptDoctor(a);
+      const speciality = apptSpeciality(a);
+      if (spec && speciality !== spec) return false;
+      if (status && a.status !== status) return false;
+      if (unit && (!doc || doc.unit !== unit)) return false;
+      if (q) {
+        const hay = [a.patient, a.doctor, speciality, a.date, a.time, STATUS_FR[a.status] || a.status].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    document.querySelector("#tblAppts tbody").innerHTML = list.map((a) =>
+      "<tr><td>" + a.patient + "</td><td>" + a.doctor + "</td><td>" + apptSpeciality(a) + "</td><td>" + a.date + "</td><td>" + a.time + "</td>" +
       "<td>" + badgeStatus(a.status) + "</td>" +
       '<td class="actions-cell">' + (a.status !== "CANCELLED" && a.status !== "DONE"
         ? '<button class="btn btn-sm btn-danger" data-cancel="' + a.id + '">Annuler</button>' : "") + "</td></tr>"
-    ).join("");
+    ).join("") || '<tr><td colspan="7" class="empty">Aucun rendez-vous</td></tr>';
   }
 
   function findDoctor(slot) {
     return D.doctors.find((d) => slot.doctor.includes(d.lastName)) || null;
   }
 
+  const DAY_INDEX = { Dimanche: 0, Lundi: 1, Mardi: 2, Mercredi: 3, Jeudi: 4, Vendredi: 5, Samedi: 6 };
+  const DAY_NAMES = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+
+  function pad(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function datesForWeekday(dayName, yearMonth) {
+    if (!yearMonth || DAY_INDEX[dayName] == null) return [];
+    const [y, m] = yearMonth.split("-").map(Number);
+    const want = DAY_INDEX[dayName];
+    const dates = [];
+    const d = new Date(y, m - 1, 1);
+    while (d.getMonth() === m - 1) {
+      if (d.getDay() === want) {
+        dates.push(y + "-" + pad(m) + "-" + pad(d.getDate()));
+      }
+      d.setDate(d.getDate() + 1);
+    }
+    return dates;
+  }
+
+  function formatDateFr(iso) {
+    const [y, m, d] = iso.split("-");
+    const dt = new Date(Number(y), Number(m) - 1, Number(d));
+    return DAY_NAMES[dt.getDay()] + " " + d + "/" + m + "/" + y;
+  }
+
   function renderSlots() {
     const q = (document.getElementById("qDoctorAvail").value || "").trim().toLowerCase();
-    const month = document.getElementById("filterAvailMonth").value;
+    const dateFilter = document.getElementById("filterAvailDate").value;
     const spec = document.getElementById("filterAvailSpec").value;
     const unit = document.getElementById("filterAvailUnit").value;
     const list = D.availabilities.filter((s) => {
       const doc = findDoctor(s);
       const fullName = ((doc ? "Dr. " + doc.firstName + " " + doc.lastName : s.doctor) + " " + s.doctor).toLowerCase();
       if (q && !fullName.includes(q)) return false;
-      if (month && s.month !== month) return false;
+      if (dateFilter && s.month && s.month !== dateFilter.slice(0, 7)) return false;
+      if (dateFilter) {
+        const wantDay = DAY_NAMES[new Date(dateFilter + "T12:00:00").getDay()];
+        if (s.day !== wantDay) return false;
+      }
       if (spec && (!doc || doc.speciality !== spec)) return false;
       if (unit && (!doc || doc.unit !== unit)) return false;
       return true;
     });
-    const monthLabel = { "2026-09": "Septembre 2026", "2026-10": "Octobre 2026", "2026-11": "Novembre 2026" };
-    document.getElementById("slots").innerHTML = list.map((s) => {
+
+    const rows = [];
+    list.forEach((s) => {
       const doc = findDoctor(s);
-      return '<div class="slot"><strong>' + (doc ? "Dr. " + doc.firstName + " " + doc.lastName : s.doctor) + "</strong>" +
-        "<div>" + s.day + " · " + s.start + "–" + s.end + "</div>" +
-        '<div style="font-size:.8rem;color:#64748b;margin:6px 0">' +
-        (doc ? doc.speciality + " · " + doc.unit : "") +
-        (s.month ? " · " + (monthLabel[s.month] || s.month) : "") + "</div>" +
-        (s.status === "AVAILABLE" ? '<span class="badge b-ok">Disponible</span>' : '<span class="badge b-off">Indisponible</span>') +
-        "</div>";
-    }).join("") || '<p class="empty">Aucune disponibilité pour ces critères</p>';
+      const name = doc ? "Dr. " + doc.firstName + " " + doc.lastName : s.doctor;
+      let dates = datesForWeekday(s.day, s.month);
+      if (dateFilter) dates = dates.filter((iso) => iso === dateFilter);
+      if (!dates.length) {
+        if (dateFilter) return;
+        rows.push({
+          name,
+          speciality: doc ? doc.speciality : "—",
+          unit: doc ? doc.unit : "—",
+          dateIso: s.month || "",
+          dateLabel: s.day + (s.month ? " (" + s.month + ")" : ""),
+          start: s.start,
+          end: s.end,
+          status: s.status
+        });
+        return;
+      }
+      dates.forEach((iso) => {
+        rows.push({
+          name,
+          speciality: doc ? doc.speciality : "—",
+          unit: doc ? doc.unit : "—",
+          dateIso: iso,
+          dateLabel: formatDateFr(iso),
+          start: s.start,
+          end: s.end,
+          status: s.status
+        });
+      });
+    });
+    rows.sort((a, b) => (a.dateIso || "").localeCompare(b.dateIso || "") || a.name.localeCompare(b.name) || a.start.localeCompare(b.start));
+
+    document.querySelector("#tblAvail tbody").innerHTML = rows.map((r) =>
+      "<tr>" +
+      "<td>" + r.name + "</td>" +
+      "<td>" + r.speciality + "</td>" +
+      "<td>" + r.unit + "</td>" +
+      "<td>" + r.dateLabel + "</td>" +
+      "<td>" + r.start + "</td>" +
+      "<td>" + r.end + "</td>" +
+      "<td>" + (r.status === "AVAILABLE"
+        ? '<span class="badge b-ok">Disponible</span>'
+        : '<span class="badge b-off">Indisponible</span>') + "</td>" +
+      "</tr>"
+    ).join("") || '<tr><td colspan="7" class="empty">Aucune disponibilité pour ces critères</td></tr>';
+  }
+
+  function remainingQty(c) {
+    const base = Number(c.baseQty) || 0;
+    const consumed = Number(c.consumed) || 0;
+    return Math.max(0, base - consumed);
+  }
+
+  const EDIT_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>';
+
+  function syncConsRemaining() {
+    const base = Number(document.getElementById("consBaseQty").value) || 0;
+    const consumed = Number(document.getElementById("consConsumed").value) || 0;
+    document.getElementById("consRemaining").value = Math.max(0, base - consumed);
+  }
+
+  function openConsumableModal(c) {
+    document.getElementById("consModalTitle").textContent = c ? "Modifier le produit" : "Ajouter un produit";
+    document.getElementById("consId").value = c ? c.id : "";
+    document.getElementById("consRef").value = c ? (c.ref || "") : "";
+    document.getElementById("consName").value = c ? (c.name || "") : "";
+    document.getElementById("consBaseQty").value = c ? (c.baseQty ?? c.qty ?? 0) : 0;
+    document.getElementById("consConsumed").value = c ? (c.consumed ?? 0) : 0;
+    syncConsRemaining();
+    document.getElementById("modalConsumable").classList.add("open");
+  }
+
+  function syncEqService() {
+    const qtyEl = document.getElementById("eqQty");
+    const maintEl = document.getElementById("eqMaintenance");
+    const serviceEl = document.getElementById("eqInService");
+    if (!qtyEl || !maintEl || !serviceEl) return;
+    const qty = Math.max(0, Number(qtyEl.value) || 0);
+    let maintenance = Math.max(0, Number(maintEl.value) || 0);
+    if (maintenance > qty) {
+      maintenance = qty;
+      maintEl.value = maintenance;
+    }
+    serviceEl.value = Math.max(0, qty - maintenance);
+  }
+
+  function openEquipmentModal(eq) {
+    const sel = document.getElementById("eqUnit");
+    const stockUnit = document.getElementById("stockUnit").value;
+    sel.innerHTML = D.units.filter((u) => u.active !== false).map((u) => '<option value="' + u.name + '">' + u.name + "</option>").join("");
+    document.getElementById("eqModalTitle").textContent = eq ? "Modifier le matériel" : "Ajouter un matériel";
+    document.getElementById("eqId").value = eq ? eq.id : "";
+    document.getElementById("eqRef").value = eq ? (eq.ref || "") : "";
+    document.getElementById("eqName").value = eq ? (eq.name || "") : "";
+    document.getElementById("eqQty").value = eq ? (eq.qty ?? 0) : 1;
+    document.getElementById("eqMaintenance").value = eq ? (eq.maintenance ?? 0) : 0;
+    syncEqService();
+    const preferred = eq ? eq.unit : stockUnit;
+    if (preferred && [...sel.options].some((o) => o.value === preferred)) sel.value = preferred;
+    document.getElementById("modalEquipment").classList.add("open");
+  }
+
+  function renderStocks() {
+    const unit = document.getElementById("stockUnit").value;
+    const content = document.getElementById("stockContent");
+    const hint = document.getElementById("stockHint");
+    if (!unit) {
+      content.hidden = true;
+      hint.textContent = "Sélectionnez une unité pour gérer son stock.";
+      return;
+    }
+    content.hidden = false;
+    hint.textContent = "Stock de : " + unit;
+
+    const consumables = D.consumables.filter((c) => c.unit === unit);
+    document.getElementById("tblConsumables").innerHTML = consumables.map((c) => {
+      const rest = remainingQty(c);
+      return "<tr><td><strong>" + c.ref + "</strong></td><td><strong>" + c.name + '</strong></td><td class="qty">' + (c.baseQty ?? c.qty ?? 0) +
+        '</td><td class="qty">' + (c.consumed ?? 0) +
+        '</td><td class="qty' + (rest <= 20 ? " warn" : "") + '">' + rest +
+        '</td><td class="actions-cell"><button type="button" class="btn-icon" data-edit-cons="' + c.id + '" title="Modifier">' + EDIT_ICON + "</button></td></tr>";
+    }).join("") || '<tr><td colspan="6" class="empty">Aucun consommable pour cette unité</td></tr>';
+
+    const eqs = D.equipment.filter((e) => e.unit === unit);
+    document.getElementById("tblEquipment").innerHTML = eqs.map((e) =>
+      "<tr><td><strong>" + e.ref + "</strong></td><td><strong>" + e.name + "</strong>" +
+      '</td><td class="qty">' + e.qty + '</td><td class="qty">' + e.inService +
+      '</td><td class="qty warn">' + e.maintenance + "</td><td>" + e.unit +
+      '</td><td class="actions-cell"><button type="button" class="btn-icon" data-edit-eq="' + e.id + '" title="Modifier">' + EDIT_ICON + "</button></td></tr>"
+    ).join("") || '<tr><td colspan="7" class="empty">Aucun matériel affecté à cette unité</td></tr>';
   }
 
   function refresh() {
@@ -175,6 +367,7 @@
     renderPatients();
     renderAppts();
     renderSlots();
+    renderStocks();
   }
 
   function unitName(site, city) {
@@ -186,6 +379,7 @@
     D.doctors.forEach((d) => { if (d.unit === oldName) d.unit = newName; });
     D.secretaries.forEach((s) => { if (s.unit === oldName) s.unit = newName; });
     (D.equipment || []).forEach((eq) => { if (eq.unit === oldName) eq.unit = newName; });
+    (D.consumables || []).forEach((c) => { if (c.unit === oldName) c.unit = newName; });
     D.specialities.forEach((s) => {
       s.units = (s.units || []).map((n) => n === oldName ? newName : n);
     });
@@ -434,15 +628,19 @@
     e.target.reset();
     refresh();
   };
-  document.getElementById("formAppt").onsubmit = (e) => {
-    e.preventDefault();
-    D.appointments.push({ id: KC.nextId(D.appointments), ...Object.fromEntries(new FormData(e.target)), status: "PLANNED" });
-    e.target.closest(".modal-bg").classList.remove("open");
-    refresh(); KC.toast("Rendez-vous créé");
-  };
 
   document.body.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-toggle-unit],[data-edit-unit],[data-edit-spec],[data-toggle-spec],[data-edit-doctor],[data-toggle-doctor],[data-edit-sec],[data-toggle-sec],[data-edit-patient],[data-toggle-patient],[data-cancel],[data-book]");
+    const editCons = e.target.closest("[data-edit-cons]");
+    if (editCons) {
+      openConsumableModal(D.consumables.find((x) => x.id == editCons.dataset.editCons));
+      return;
+    }
+    const editEq = e.target.closest("[data-edit-eq]");
+    if (editEq) {
+      openEquipmentModal(D.equipment.find((x) => x.id == editEq.dataset.editEq));
+      return;
+    }
+    const t = e.target.closest("[data-toggle-unit],[data-edit-unit],[data-edit-spec],[data-toggle-spec],[data-edit-doctor],[data-toggle-doctor],[data-edit-sec],[data-toggle-sec],[data-edit-patient],[data-toggle-patient],[data-cancel]");
     if (!t) return;
     if (t.dataset.editUnit) {
       openUnitModal(D.units.find((x) => x.id == t.dataset.editUnit));
@@ -489,17 +687,102 @@
       if (a) a.status = "CANCELLED";
       refresh(); KC.toast("Rendez-vous annulé");
     }
-    if (t.dataset.book) {
-      KC.showView("appointments");
-      document.getElementById("modalAppt").classList.add("open");
-    }
   });
 
+  document.getElementById("consBaseQty").addEventListener("input", syncConsRemaining);
+  document.getElementById("consConsumed").addEventListener("input", syncConsRemaining);
+
+  document.getElementById("formConsumable").onsubmit = (e) => {
+    e.preventDefault();
+    const id = document.getElementById("consId").value;
+    const unit = document.getElementById("stockUnit").value;
+    const baseQty = Math.max(0, Number(document.getElementById("consBaseQty").value) || 0);
+    let consumed = Math.max(0, Number(document.getElementById("consConsumed").value) || 0);
+    if (consumed > baseQty) consumed = baseQty;
+    const payload = {
+      ref: document.getElementById("consRef").value.trim(),
+      name: document.getElementById("consName").value.trim(),
+      baseQty,
+      consumed
+    };
+    if (id) {
+      const c = D.consumables.find((x) => x.id == id);
+      if (!c) return;
+      Object.assign(c, payload);
+      delete c.qty;
+      KC.toast("Produit mis à jour");
+    } else {
+      if (!unit) {
+        KC.toast("Sélectionnez d’abord une unité");
+        return;
+      }
+      D.consumables.push({
+        id: KC.nextId(D.consumables),
+        category: "Consommable",
+        unit,
+        ...payload
+      });
+      KC.toast("Produit ajouté");
+    }
+    document.getElementById("modalConsumable").classList.remove("open");
+    renderStocks();
+  };
+
+  document.getElementById("btnAddConsumable").onclick = () => {
+    if (!document.getElementById("stockUnit").value) {
+      KC.toast("Sélectionnez d’abord une unité");
+      return;
+    }
+    openConsumableModal(null);
+  };
+
+  document.getElementById("formEquipment").onsubmit = (e) => {
+    e.preventDefault();
+    syncEqService();
+    const id = document.getElementById("eqId").value;
+    const payload = {
+      ref: document.getElementById("eqRef").value.trim(),
+      name: document.getElementById("eqName").value.trim(),
+      qty: Math.max(0, Number(document.getElementById("eqQty").value) || 0),
+      maintenance: Math.max(0, Number(document.getElementById("eqMaintenance").value) || 0),
+      unit: document.getElementById("eqUnit").value
+    };
+    payload.inService = Math.max(0, payload.qty - payload.maintenance);
+    payload.status = payload.maintenance > 0 ? "MAINTENANCE" : "OK";
+    if (id) {
+      const eq = D.equipment.find((x) => x.id == id);
+      if (!eq) return;
+      Object.assign(eq, payload);
+      KC.toast("Matériel mis à jour");
+    } else {
+      D.equipment.push({ id: KC.nextId(D.equipment), category: "Équipement", ...payload });
+      KC.toast("Matériel ajouté");
+    }
+    document.getElementById("modalEquipment").classList.remove("open");
+    renderStocks();
+  };
+
+  document.getElementById("btnAddEquipment").onclick = () => openEquipmentModal(null);
+
+  document.getElementById("eqQty").addEventListener("input", syncEqService);
+  document.getElementById("eqMaintenance").addEventListener("input", syncEqService);
+
   document.getElementById("filterSpecUnit").addEventListener("change", renderSpecs);
-  ["qDoctorAvail", "filterAvailMonth", "filterAvailSpec", "filterAvailUnit"].forEach((id) => {
+  ["qDoctorAvail", "filterAvailDate", "filterAvailSpec", "filterAvailUnit"].forEach((id) => {
     document.getElementById(id).addEventListener(id === "qDoctorAvail" ? "input" : "change", renderSlots);
   });
+  ["qAppts", "filterApptSpec", "filterApptStatus", "filterApptUnit"].forEach((id) => {
+    document.getElementById(id).addEventListener(id === "qAppts" ? "input" : "change", renderAppts);
+  });
   document.getElementById("dashUnit").addEventListener("change", stats);
+  document.getElementById("stockUnit").addEventListener("change", renderStocks);
+  document.querySelectorAll("#stocks [data-stock]").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#stocks [data-stock]").forEach((x) => x.classList.toggle("active", x === b));
+      document.getElementById("paneConsumables").classList.toggle("active", b.dataset.stock === "consumables");
+      document.getElementById("paneEquipment").classList.toggle("active", b.dataset.stock === "equipment");
+    });
+  });
   document.getElementById("btnRefresh").onclick = () => { refresh(); KC.toast("Tableau actualisé"); };
   document.getElementById("btnExport").onclick = () => KC.toast("Export de démonstration");
   KC.bindSearch("qDoctors", "tblDoctors");

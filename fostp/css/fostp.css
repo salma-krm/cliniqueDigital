@@ -294,8 +294,8 @@ button[data-edit-spec],
 button[data-edit-doctor],
 button[data-edit-sec],
 button[data-edit-patient],
-button[data-qty-c],
-button[data-eq-edit] {
+button[data-edit-cons],
+button[data-edit-eq] {
   background: var(--project-warning);
   border-color: var(--project-warning);
   color: #fff;
@@ -307,8 +307,8 @@ button[data-edit-spec]:hover,
 button[data-edit-doctor]:hover,
 button[data-edit-sec]:hover,
 button[data-edit-patient]:hover,
-button[data-qty-c]:hover,
-button[data-eq-edit]:hover {
+button[data-edit-cons]:hover,
+button[data-edit-eq]:hover {
   background: var(--project-warning-dark);
   color: #fff;
   transform: translateY(-1px);

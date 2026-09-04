@@ -5,6 +5,7 @@
   const DAY_NAMES = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
   const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   const SLOT_MIN = 30;
+  const DEMO_TODAY = "2026-09-04";
 
   function doctorOf(name) {
     return D.doctors.find((d) => name.includes(d.lastName));
@@ -164,29 +165,32 @@
       return;
     }
 
+    const monthLabel = MONTHS[Number(period.slice(5)) - 1] + " " + period.slice(0, 4);
     let dayCount = 0;
     let html = "";
-    const monthLabel = MONTHS[Number(period.slice(5)) - 1] + " " + period.slice(0, 4);
 
     docs.forEach((doc) => {
       const key = doctorKey(doc);
-      const ranges = D.availabilities.filter((s) => s.doctor === key && s.status === "AVAILABLE");
-      if (!ranges.length) {
-        html += '<div class="agenda-day"><div class="agenda-day-head"><div><strong>Dr. ' +
-          doc.firstName + " " + doc.lastName + "</strong>" +
-          '<span class="agenda-range">' + spec + " · aucune disponibilité publiée</span></div></div></div>";
-        return;
-      }
+      const ranges = D.availabilities.filter((s) =>
+        s.doctor === key && s.status === "AVAILABLE" && s.month === period
+      );
 
       html += '<div class="agenda-doctor"><h3>Dr. ' + doc.firstName + " " + doc.lastName +
         " <span>· " + spec + "</span></h3>" +
         '<p class="agenda-pick-hint">Cochez un jour pour afficher les créneaux de 30 min</p></div>';
 
+      if (!ranges.length) {
+        html += '<p class="empty">Aucune disponibilité publiée en ' + monthLabel + ".</p>";
+        return;
+      }
+
       const dayItems = [];
       ranges.forEach((range) => {
         datesForDayInMonth(range.day, period).forEach((date) => {
+          if (date < DEMO_TODAY) return;
           const hours = halfHourSlots(range.start, range.end);
           const free = hours.filter((t) => !isTaken(key, date, t)).length;
+          if (!free) return;
           dayItems.push({ date, range, hours, free, key });
         });
       });
@@ -194,7 +198,7 @@
       dayCount += dayItems.length;
 
       if (!dayItems.length) {
-        html += '<p class="empty">Aucun jour de disponibilité dans ce mois.</p>';
+        html += '<p class="empty">Aucune disponibilité à partir d’aujourd’hui pour ' + monthLabel + ".</p>";
         return;
       }
 
@@ -228,8 +232,39 @@
 
     document.getElementById("slotHint").textContent = dayCount
       ? dayCount + " jour(s) disponible(s) en " + monthLabel + " — cochez un jour pour choisir l’heure"
-      : "Aucun jour disponible pour " + monthLabel + ".";
+      : "Aucune disponibilité pour " + monthLabel + ".";
     box.innerHTML = html || '<p class="empty">Aucune disponibilité pour cette période.</p>';
+  }
+
+  function badgeStatus(status) {
+    const STATUS_FR = { PLANNED: "Planifié", CONFIRMED: "Confirmé", DONE: "Terminé", CANCELLED: "Annulé" };
+    const map = { PLANNED: "b-planned", CONFIRMED: "b-confirmed", DONE: "b-done", CANCELLED: "b-cancelled" };
+    return '<span class="badge ' + (map[status] || "") + '">' + (STATUS_FR[status] || status) + "</span>";
+  }
+
+  function renderMyAppts() {
+    const month = document.getElementById("myApptMonth")?.value || "";
+    const status = document.getElementById("myApptStatus")?.value || "";
+    let list = D.appointments.filter((a) =>
+      a.patient === ME &&
+      (a.status === "PLANNED" || a.status === "CONFIRMED")
+    );
+    if (month) list = list.filter((a) => (a.date || "").slice(5, 7) === month);
+    if (status) list = list.filter((a) => a.status === status);
+    list.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+    document.getElementById("myApptCount").textContent = list.length + " rendez-vous";
+    document.getElementById("myApptList").innerHTML = list.map((a) => {
+      const doc = doctorOf(a.doctor);
+      const speciality = doc ? doc.speciality : "";
+      return '<div class="rdv-card"><div class="rdv-time">' + a.time + '</div><div class="grow">' +
+        '<div class="who">' + (doc ? "Dr. " + doc.firstName + " " + doc.lastName : a.doctor) +
+        " " + badgeStatus(a.status) + "</div>" +
+        '<div class="meta">' + labelDate(a.date) +
+        (speciality ? " · " + speciality : "") +
+        (doc && doc.unit ? " · " + doc.unit : "") +
+        "</div></div></div>";
+    }).join("") || '<p class="empty">Aucun rendez-vous pour ces filtres</p>';
   }
 
   function findRecordPdfKey(patient, date, time) {
@@ -243,17 +278,14 @@
 
   function renderHistory() {
     const past = D.appointments.filter((a) => a.patient === ME && (a.status === "DONE" || a.status === "CANCELLED"));
-    const notes = D.notes.filter((n) => n.patient === ME);
     const items = [];
     past.forEach((a) => {
       const doc = doctorOf(a.doctor);
-      const note = notes.find((n) => n.appointment.indexOf(a.time) !== -1 || n.appointment.indexOf(a.date.slice(8)) !== -1);
       items.push({
         date: a.date,
         time: a.time,
         doctor: doc ? "Dr. " + doc.firstName + " " + doc.lastName : a.doctor,
         speciality: doc ? doc.speciality : "",
-        note: note ? note.content : "Aucune note pour cette consultation.",
         status: a.status,
         pdfKey: findRecordPdfKey(ME, a.date, a.time)
       });
@@ -261,82 +293,47 @@
     D.records.filter((r) => r.patient === ME).forEach((r) => {
       if (items.some((i) => i.date === r.date && i.time === r.time)) return;
       const doc = doctorOf(r.doctor);
-      const note = notes.find((n) =>
-        n.appointment.indexOf(r.time) !== -1 ||
-        n.appointment.indexOf(r.date.slice(8)) !== -1 ||
-        n.appointment.indexOf(r.date.split("-").reverse().join("/")) !== -1
-      );
       items.push({
         date: r.date,
         time: r.time,
         doctor: doc ? "Dr. " + doc.firstName + " " + doc.lastName : r.doctor,
         speciality: r.speciality,
-        note: note ? note.content : "Aucune note pour cette consultation.",
         status: r.cancelled ? "CANCELLED" : "DONE",
         pdfKey: "record-" + r.id
       });
     });
     document.getElementById("histCount").textContent = items.length + " consultation(s)";
-    document.getElementById("histList").innerHTML = items.map((i, idx) => {
-      const pdf = i.pdfKey ? KC.consultPdf.get(i.pdfKey) : null;
-      return '<div class="rec-card"><div class="grow">' +
-        '<div class="who">' + i.doctor + (i.speciality ? " · " + i.speciality : "") + "</div>" +
-        '<div class="meta">RDV : ' + i.date + (i.time ? " · " + i.time : "") + "</div>" +
-        '<div class="meta" style="margin-top:8px;color:var(--navy-d)"><strong>Notes :</strong> ' + i.note + "</div>" +
-        (pdf
-          ? '<div class="meta" style="margin-top:6px">PDF : ' + pdf.name + "</div>"
-          : '<div class="meta" style="margin-top:6px;color:#b45309">PDF non encore importé par la secrétaire</div>') +
-        "</div>" +
-        '<div class="rec-side">' +
-        '<button type="button" class="btn btn-sm btn-ghost" data-view-pdf="' + idx + '">Consulter</button>' +
-        (i.status === "DONE" ? '<span class="badge b-ok">Terminée</span>' : '<span class="badge b-off">Annulée</span>') +
-        "</div></div>";
-    }).join("") || '<p class="empty">Aucun historique pour le moment</p>';
+    document.getElementById("histList").innerHTML = items.map((i, idx) =>
+      '<div class="rec-card"><div class="grow">' +
+      '<div class="who">' + i.doctor + (i.speciality ? " · " + i.speciality : "") + "</div>" +
+      '<div class="meta">RDV : ' + i.date + (i.time ? " · " + i.time : "") + "</div>" +
+      "</div>" +
+      '<div class="rec-side">' +
+      '<button type="button" class="btn btn-sm btn-primary" data-view-pdf="' + idx + '">Consulter</button>' +
+      (i.status === "DONE" ? '<span class="badge b-ok">Terminée</span>' : '<span class="badge b-off">Annulée</span>') +
+      "</div></div>"
+    ).join("") || '<p class="empty">Aucun historique pour le moment</p>';
 
     window._histItems = items;
   }
 
-  let currentPdfUrl = null;
-  let currentPdfName = "consultation-fostp.pdf";
-
   function openConsultPdf(item) {
     if (!item) return;
-    const pdf = item.pdfKey ? KC.consultPdf.get(item.pdfKey) : null;
-
-    document.getElementById("pdfRecap").innerHTML =
-      '<div class="pdf-sheet">' +
-      '<div class="pdf-brand"><span class="logo">F</span><div><strong>FOSTP</strong><small>Récapitulatif de consultation</small></div></div>' +
-      '<h2>Consultation médicale</h2>' +
-      '<p class="pdf-meta">Patient : <strong>' + ME + "</strong> · PPR FTP-18491</p>" +
-      '<table class="pdf-table">' +
-      "<tr><th>Médecin</th><td>" + item.doctor + "</td></tr>" +
-      "<tr><th>Spécialité</th><td>" + (item.speciality || "—") + "</td></tr>" +
-      "<tr><th>Date / heure</th><td>" + item.date + (item.time ? " · " + item.time : "") + "</td></tr>" +
-      "<tr><th>Statut</th><td>" + (item.status === "DONE" ? "Terminée" : "Annulée") + "</td></tr>" +
-      "</table>" +
-      '<div class="pdf-notes"><h4>Notes du médecin</h4><p>' + item.note + "</p></div>" +
-      "</div>";
-
+    const pdf = item.pdfKey && KC.consultPdf ? KC.consultPdf.get(item.pdfKey) : null;
     const frame = document.getElementById("pdfFrame");
     const empty = document.getElementById("pdfEmpty");
-    const actions = document.getElementById("pdfActions");
-
-    if (currentPdfUrl && currentPdfUrl.indexOf("blob:") === 0) URL.revokeObjectURL(currentPdfUrl);
-    currentPdfUrl = null;
-
+    document.getElementById("pdfModalTitle").textContent = "Dossier — " + (item.doctor || "ordonnance");
+    document.getElementById("pdfPatientMeta").textContent =
+      (item.speciality || "") + " · " + item.date + (item.time ? " · " + item.time : "");
     if (pdf && pdf.dataUrl) {
-      currentPdfUrl = pdf.dataUrl;
-      currentPdfName = pdf.name || "consultation.pdf";
-      frame.src = pdf.dataUrl;
       frame.hidden = false;
-      if (empty) empty.hidden = true;
-      if (actions) actions.hidden = false;
+      empty.hidden = true;
+      frame.src = pdf.dataUrl;
     } else {
-      frame.removeAttribute("src");
       frame.hidden = true;
-      if (empty) empty.hidden = false;
-      if (actions) actions.hidden = true;
-      KC.toast("Aucun PDF importé pour cette consultation");
+      frame.removeAttribute("src");
+      empty.hidden = false;
+      empty.textContent = "Ordonnance pas encore importée";
     }
     document.getElementById("modalPdf").classList.add("open");
   }
@@ -345,6 +342,8 @@
   document.getElementById("bookSpec").onchange = onSpecChange;
   document.getElementById("bookMonth").onchange = renderAgenda;
   document.getElementById("bookYear").onchange = renderAgenda;
+  document.getElementById("myApptMonth").onchange = renderMyAppts;
+  document.getElementById("myApptStatus").onchange = renderMyAppts;
 
   document.body.addEventListener("change", (e) => {
     const cb = e.target.closest(".day-pick-cb");
@@ -408,27 +407,12 @@
     });
     e.target.closest(".modal-bg").classList.remove("open");
     renderAgenda();
+    renderMyAppts();
     KC.toast("Rendez-vous confirmé à " + time);
-    KC.showView("home");
+    KC.showView("my-appts");
   };
 
   fillUnits();
   renderHistory();
-  document.getElementById("btnDownloadPdf")?.addEventListener("click", () => {
-    if (!currentPdfUrl) { KC.toast("Aucun PDF à télécharger"); return; }
-    const a = document.createElement("a");
-    a.href = currentPdfUrl;
-    a.download = currentPdfName;
-    a.click();
-    KC.toast("Téléchargement du PDF");
-  });
-  document.getElementById("btnPrintPdf")?.addEventListener("click", () => {
-    const frame = document.getElementById("pdfFrame");
-    if (!currentPdfUrl || !frame?.contentWindow) {
-      KC.toast("Aucun PDF à imprimer");
-      return;
-    }
-    frame.contentWindow.focus();
-    frame.contentWindow.print();
-  });
+  renderMyAppts();
 })();

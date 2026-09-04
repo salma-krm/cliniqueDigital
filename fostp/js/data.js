@@ -37,7 +37,10 @@ window.KC_DATA = {
     { id: 8, patient: "Leila Mansouri", doctor: "Dr. El Fassi", date: "2026-06-15", time: "10:00", status: "DONE", visa: "OK" },
     { id: 9, patient: "Hassan Bakkali", doctor: "Dr. El Fassi", date: "2026-09-04", time: "08:30", status: "PLANNED", visa: "PENDING" },
     { id: 10, patient: "Hassan Bakkali", doctor: "Dr. Cherkaoui", date: "2026-09-08", time: "11:30", status: "CONFIRMED" },
-    { id: 11, patient: "Amal Khalil", doctor: "Dr. Cherkaoui", date: "2026-09-01", time: "10:30", status: "CONFIRMED" }
+    { id: 11, patient: "Amal Khalil", doctor: "Dr. Cherkaoui", date: "2026-09-01", time: "10:30", status: "CONFIRMED" },
+    { id: 12, patient: "Leila Mansouri", doctor: "Dr. El Fassi", date: "2026-09-04", time: "09:00", status: "CONFIRMED", visa: "OK" },
+    { id: 13, patient: "Fatima Zahra Ouali", doctor: "Dr. El Fassi", date: "2026-09-04", time: "10:00", status: "CONFIRMED", attendance: "PRESENT", visa: "OK" },
+    { id: 14, patient: "Karim Benali", doctor: "Dr. El Fassi", date: "2026-09-04", time: "10:30", status: "PLANNED", visa: "PENDING" }
   ],
   records: [
     { id: 1, patient: "Hassan Bakkali", ppr: "FTP-18492", doctor: "Dr. El Fassi", speciality: "Cardiologie", date: "2026-06-12", time: "10:00", docs: 3, acts: 3 },
@@ -47,9 +50,12 @@ window.KC_DATA = {
     { id: 5, patient: "Leila Mansouri", ppr: "FTP-18491", doctor: "Dr. Cherkaoui", speciality: "Dermatologie", date: "2026-09-01", time: "09:00", docs: 0, acts: 0, cancelled: true }
   ],
   consumables: [
-    { id: 1, ref: "SERG-5ML", category: "Consommable", name: "Seringue stérile 5 ml", qty: 40 },
-    { id: 2, ref: "GANT-L100", category: "Consommable", name: "Gants latex taille L (boîte 100)", qty: 120 },
-    { id: 3, ref: "COMP-1010", category: "Consommable", name: "Compresses stériles 10 x 10 cm", qty: 85 }
+    { id: 1, ref: "SERG-5ML", category: "Consommable", name: "Seringue stérile 5 ml", baseQty: 100, consumed: 60, unit: "Unité Hay Riad - Rabat" },
+    { id: 2, ref: "GANT-L100", category: "Consommable", name: "Gants latex taille L (boîte 100)", baseQty: 150, consumed: 30, unit: "Unité Hay Riad - Rabat" },
+    { id: 3, ref: "COMP-1010", category: "Consommable", name: "Compresses stériles 10 x 10 cm", baseQty: 200, consumed: 115, unit: "Unité Hay Riad - Rabat" },
+    { id: 4, ref: "SERG-5ML", category: "Consommable", name: "Seringue stérile 5 ml", baseQty: 80, consumed: 25, unit: "Unité Maarif - Casablanca" },
+    { id: 5, ref: "GANT-L100", category: "Consommable", name: "Gants latex taille L (boîte 100)", baseQty: 120, consumed: 30, unit: "Unité Maarif - Casablanca" },
+    { id: 6, ref: "COMP-1010", category: "Consommable", name: "Compresses stériles 10 x 10 cm", baseQty: 100, consumed: 40, unit: "Unité Maarif - Casablanca" }
   ],
   equipment: [
     { id: 1, ref: "LIT-STD-01", category: "Mobilier médical", name: "Lit médical standard", qty: 6, inService: 5, maintenance: 1, status: "MAINTENANCE", unit: "Unité Hay Riad - Rabat" },
@@ -62,7 +68,10 @@ window.KC_DATA = {
     { id: 3, doctor: "Dr. Cherkaoui", day: "Mardi", start: "08:00", end: "18:00", month: "2026-09", status: "AVAILABLE" },
     { id: 4, doctor: "Dr. Idrissi", day: "Jeudi", start: "09:00", end: "12:30", month: "2026-09", status: "UNAVAILABLE" },
     { id: 5, doctor: "Dr. Cherkaoui", day: "Vendredi", start: "09:00", end: "12:00", month: "2026-10", status: "AVAILABLE" },
-    { id: 6, doctor: "Dr. Idrissi", day: "Lundi", start: "14:00", end: "17:00", month: "2026-10", status: "AVAILABLE" }
+    { id: 6, doctor: "Dr. Idrissi", day: "Lundi", start: "14:00", end: "17:00", month: "2026-10", status: "AVAILABLE" },
+    { id: 7, doctor: "Dr. El Fassi", day: "Mardi", start: "09:00", end: "13:00", month: "2026-10", status: "AVAILABLE" },
+    { id: 8, doctor: "Dr. El Fassi", day: "Jeudi", start: "14:00", end: "18:00", month: "2026-10", status: "AVAILABLE" },
+    { id: 9, doctor: "Dr. El Fassi", day: "Vendredi", start: "08:00", end: "12:00", month: "2026-11", status: "AVAILABLE" }
   ],
   invoices: [],
   notes: [

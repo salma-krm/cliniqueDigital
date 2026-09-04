@@ -19,13 +19,13 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         Disponibilités
       </button>
-      <button class="nav-link" data-view="appointments" data-title="Mes rendez-vous" data-sub="Vos consultations planifiées">
+      <button class="nav-link" data-view="appointments" data-title="Mes rendez-vous" data-sub="Filtrez vos consultations par date">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         Rendez-vous
       </button>
-      <button class="nav-link" data-view="notes" data-title="Notes médicales" data-sub="Patient · rendez-vous · note clinique">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
-        Notes
+      <button class="nav-link" data-view="consultations" data-title="Consultations" data-sub="Historique des consultations de vos patients">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+        Consultations
       </button>
     </nav>
     <div class="sidebar-foot">
@@ -50,44 +50,73 @@
         <div class="stat"><div class="stat-ic ic-tan"></div><div><div class="l">Rendez-vous à venir</div><div class="n" id="nToday">0</div></div></div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h2>Planning Dr. Youssef El Fassi</h2></div>
+        <div class="panel-head" style="flex-wrap:wrap">
+          <h2>Planning Dr. Youssef El Fassi</h2>
+          <div class="toolbar">
+            <select class="search" id="filterAvailMonth" title="Mois">
+              <option value="01">Janvier</option>
+              <option value="02">Février</option>
+              <option value="03">Mars</option>
+              <option value="04">Avril</option>
+              <option value="05">Mai</option>
+              <option value="06">Juin</option>
+              <option value="07">Juillet</option>
+              <option value="08">Août</option>
+              <option value="09" selected>Septembre</option>
+              <option value="10">Octobre</option>
+              <option value="11">Novembre</option>
+              <option value="12">Décembre</option>
+            </select>
+            <input class="search" id="filterAvailYear" type="number" min="2000" max="2100" step="1" value="2026" placeholder="Année" title="Année" style="width:110px">
+          </div>
+        </div>
         <div class="slot-grid" id="slots"></div>
       </div>
     </section>
 
     <section id="appointments" class="view">
+      <div class="panel" style="margin-bottom:14px">
+        <div class="panel-head" style="flex-wrap:wrap">
+          <h2>Filtrer par date</h2>
+          <div class="toolbar">
+            <input class="search" id="qRdvPatient" placeholder="Rechercher un patient…" type="search">
+            <input class="search" id="filterRdvDate" type="date" title="Filtrer par date">
+            <button type="button" class="btn btn-ghost" id="btnRdvToday">Aujourd'hui</button>
+          </div>
+        </div>
+      </div>
       <p class="count-line" id="rdvCount">0 rendez-vous</p>
       <div id="rdvList"></div>
     </section>
 
-    <section id="notes" class="view">
-      <div class="panel-head" style="border:0;padding:0 0 14px">
-        <h2 style="font-size:1rem">Notes cliniques</h2>
-        <button class="btn btn-primary" data-open="modalNote">+ Nouvelle note</button>
+    <section id="consultations" class="view">
+      <div class="filters">
+        <input class="search" id="qConsult" placeholder="Rechercher un patient…" type="search" style="min-width:260px">
       </div>
-      <div id="noteList"></div>
+      <p class="count-line" id="consultCount">0 consultation(s)</p>
+      <div id="consultList"></div>
     </section>
   </main>
 </div>
 
-<div class="modal-bg" id="modalNote">
-  <div class="modal">
-    <h3>Nouvelle note</h3>
-    <form id="formNote">
-      <div class="form-group"><label>Rendez-vous</label><select name="appointment" id="selApptNote" required></select></div>
-      <div class="form-group"><label>Notes</label><textarea name="content" rows="5" required placeholder="Observations, diagnostic, traitement…"></textarea></div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
-        <button class="btn btn-primary">Enregistrer</button>
-      </div>
-    </form>
+<div class="modal-bg" id="modalOrdonnance">
+  <div class="modal modal-pdf">
+    <div class="pdf-modal-head">
+      <h3 id="ordoModalTitle">Dossier — ordonnance</h3>
+      <button type="button" class="btn btn-sm btn-ghost" data-close>Fermer</button>
+    </div>
+    <p class="pdf-viewer-label" id="ordoPatientMeta"></p>
+    <div class="pdf-viewer-wrap">
+      <iframe id="ordoFrame" title="Ordonnance PDF" hidden></iframe>
+      <div id="ordoEmpty" class="pdf-empty">Ordonnance pas encore importée</div>
+    </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="js/data.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
-<script src="js/doctor.js?v=8"></script>
+<script src="js/data.js?v=24"></script>
+<script src="js/app.js?v=16"></script>
+<script src="js/doctor.js?v=16"></script>
 <script src="js/shell.js?v=1"></script>
 </body>
 </html>

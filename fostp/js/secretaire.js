@@ -199,21 +199,71 @@
       : '<tr><td colspan="5" class="empty">Aucune facture envoyée pour le moment.</td></tr>';
   }
 
+  const EDIT_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>';
+
+  function remainingQty(c) {
+    return Math.max(0, (Number(c.baseQty) || 0) - (Number(c.consumed) || 0));
+  }
+
+  function syncConsRemaining() {
+    const base = Number(document.getElementById("consBaseQty").value) || 0;
+    const consumed = Number(document.getElementById("consConsumed").value) || 0;
+    document.getElementById("consRemaining").value = Math.max(0, base - consumed);
+  }
+
+  function openConsumableModal(c) {
+    if (!c) return;
+    document.getElementById("consId").value = c.id;
+    document.getElementById("consRef").value = c.ref || "";
+    document.getElementById("consName").value = c.name || "";
+    document.getElementById("consBaseQty").value = c.baseQty ?? c.qty ?? 0;
+    document.getElementById("consConsumed").value = c.consumed ?? 0;
+    syncConsRemaining();
+    document.getElementById("modalConsumable").classList.add("open");
+  }
+
+  function syncEqService() {
+    const qtyEl = document.getElementById("eqQty");
+    const maintEl = document.getElementById("eqMaintenance");
+    const serviceEl = document.getElementById("eqInService");
+    if (!qtyEl || !maintEl || !serviceEl) return;
+    const qty = Math.max(0, Number(qtyEl.value) || 0);
+    let maintenance = Math.max(0, Number(maintEl.value) || 0);
+    if (maintenance > qty) {
+      maintenance = qty;
+      maintEl.value = maintenance;
+    }
+    serviceEl.value = Math.max(0, qty - maintenance);
+  }
+
+  function openEquipmentModal(eq) {
+    const sel = document.getElementById("eqUnit");
+    sel.innerHTML = D.units.filter((u) => u.active !== false).map((u) => '<option value="' + u.name + '">' + u.name + "</option>").join("");
+    document.getElementById("eqModalTitle").textContent = eq ? "Modifier le matériel" : "Ajouter un matériel";
+    document.getElementById("eqId").value = eq ? eq.id : "";
+    document.getElementById("eqRef").value = eq ? (eq.ref || "") : "";
+    document.getElementById("eqName").value = eq ? (eq.name || "") : "";
+    document.getElementById("eqQty").value = eq ? (eq.qty ?? 0) : 1;
+    document.getElementById("eqMaintenance").value = eq ? (eq.maintenance ?? 0) : 0;
+    syncEqService();
+    if (eq && [...sel.options].some((o) => o.value === eq.unit)) sel.value = eq.unit;
+    document.getElementById("modalEquipment").classList.add("open");
+  }
+
   function renderStocks() {
-    document.getElementById("tblConsumables").innerHTML = D.consumables.map((c) =>
-      "<tr><td><strong>" + c.ref + "</strong><br><span style='color:#64748b;font-size:.8rem'>" + c.category +
-      "</span></td><td><strong>" + c.name + '</strong></td><td class="qty">' + c.qty +
-      '</td><td><button class="btn-outline" data-qty-c="' + c.id + '">Modifier qté</button></td></tr>'
-    ).join("");
+    document.getElementById("tblConsumables").innerHTML = D.consumables.map((c) => {
+      const rest = remainingQty(c);
+      return "<tr><td><strong>" + c.ref + "</strong></td><td><strong>" + c.name + '</strong></td><td class="qty">' + (c.baseQty ?? c.qty ?? 0) +
+        '</td><td class="qty">' + (c.consumed ?? 0) +
+        '</td><td class="qty' + (rest <= 20 ? " warn" : "") + '">' + rest +
+        '</td><td class="actions-cell"><button type="button" class="btn-icon" data-edit-cons="' + c.id + '" title="Modifier">' + EDIT_ICON + "</button></td></tr>";
+    }).join("") || '<tr><td colspan="6" class="empty">Aucun consommable</td></tr>';
     document.getElementById("tblEquipment").innerHTML = D.equipment.map((e) =>
-      "<tr><td><strong>" + e.ref + "</strong><br><span style='color:#64748b;font-size:.8rem'>" + e.category +
-      "</span></td><td><strong>" + e.name + "</strong><br>" +
-      (e.status === "MAINTENANCE" ? '<span class="badge b-check">En panne</span>' : '<span class="badge b-ok">Opérationnel</span>') +
+      "<tr><td><strong>" + e.ref + "</strong></td><td><strong>" + e.name + "</strong>" +
       '</td><td class="qty">' + e.qty + '</td><td class="qty">' + e.inService +
       '</td><td class="qty warn">' + e.maintenance + "</td><td>" + e.unit +
-      '</td><td class="actions-cell"><button class="btn-outline" data-eq-edit="' + e.id + '">Modifier</button>' +
-      '<button class="btn-outline" data-eq-maint="' + e.id + '">Mettre en maintenance</button></td></tr>'
-    ).join("");
+      '</td><td class="actions-cell"><button type="button" class="btn-icon" data-edit-eq="' + e.id + '" title="Modifier">' + EDIT_ICON + "</button></td></tr>"
+    ).join("") || '<tr><td colspan="7" class="empty">Aucun matériel</td></tr>';
   }
 
   function renderPatients() {
@@ -356,16 +406,15 @@
     }
     if (e.target.dataset.postpone) { KC.toast("Report simulé — choisissez une nouvelle date"); }
     if (e.target.dataset.toast) KC.toast(e.target.dataset.toast);
-    if (e.target.dataset.qtyC) {
-      const c = D.consumables.find((x) => x.id == e.target.dataset.qtyC);
-      const n = prompt("Nouvelle quantité", c ? c.qty : "");
-      if (n !== null && c) { c.qty = Number(n) || c.qty; renderStocks(); KC.toast("Quantité mise à jour"); }
+    const editCons = e.target.closest("[data-edit-cons]");
+    if (editCons) {
+      openConsumableModal(D.consumables.find((x) => x.id == editCons.dataset.editCons));
+      return;
     }
-    if (e.target.dataset.eqEdit) KC.toast("Modification matériel (démo)");
-    if (e.target.dataset.eqMaint) {
-      const eq = D.equipment.find((x) => x.id == e.target.dataset.eqMaint);
-      if (eq) { eq.status = "MAINTENANCE"; eq.maintenance = Math.max(1, eq.maintenance); eq.inService = Math.max(0, eq.qty - eq.maintenance); }
-      renderStocks(); KC.toast("Mis en maintenance");
+    const editEq = e.target.closest("[data-edit-eq]");
+    if (editEq) {
+      openEquipmentModal(D.equipment.find((x) => x.id == editEq.dataset.editEq));
+      return;
     }
     if (e.target.dataset.togglePatient) {
       const p = D.patients.find((x) => x.id == e.target.dataset.togglePatient);
@@ -374,6 +423,58 @@
       KC.toast(p && p.active !== false ? "Patient activé" : "Patient désactivé");
     }
   });
+
+  document.getElementById("consBaseQty").addEventListener("input", syncConsRemaining);
+  document.getElementById("consConsumed").addEventListener("input", syncConsRemaining);
+
+  document.getElementById("formConsumable").onsubmit = (e) => {
+    e.preventDefault();
+    const id = Number(document.getElementById("consId").value);
+    const c = D.consumables.find((x) => x.id === id);
+    if (!c) return;
+    const baseQty = Math.max(0, Number(document.getElementById("consBaseQty").value) || 0);
+    let consumed = Math.max(0, Number(document.getElementById("consConsumed").value) || 0);
+    if (consumed > baseQty) consumed = baseQty;
+    c.ref = document.getElementById("consRef").value.trim();
+    c.name = document.getElementById("consName").value.trim();
+    c.baseQty = baseQty;
+    c.consumed = consumed;
+    delete c.qty;
+    document.getElementById("modalConsumable").classList.remove("open");
+    renderStocks();
+    KC.toast("Produit mis à jour");
+  };
+
+  document.getElementById("formEquipment").onsubmit = (e) => {
+    e.preventDefault();
+    syncEqService();
+    const id = document.getElementById("eqId").value;
+    const payload = {
+      ref: document.getElementById("eqRef").value.trim(),
+      name: document.getElementById("eqName").value.trim(),
+      qty: Math.max(0, Number(document.getElementById("eqQty").value) || 0),
+      maintenance: Math.max(0, Number(document.getElementById("eqMaintenance").value) || 0),
+      unit: document.getElementById("eqUnit").value
+    };
+    payload.inService = Math.max(0, payload.qty - payload.maintenance);
+    payload.status = payload.maintenance > 0 ? "MAINTENANCE" : "OK";
+    if (id) {
+      const eq = D.equipment.find((x) => x.id == id);
+      if (!eq) return;
+      Object.assign(eq, payload);
+      KC.toast("Matériel mis à jour");
+    } else {
+      D.equipment.push({ id: KC.nextId(D.equipment), category: "Équipement", ...payload });
+      KC.toast("Matériel ajouté");
+    }
+    document.getElementById("modalEquipment").classList.remove("open");
+    renderStocks();
+  };
+
+  document.getElementById("btnAddEquipment").onclick = () => openEquipmentModal(null);
+
+  document.getElementById("eqQty").addEventListener("input", syncEqService);
+  document.getElementById("eqMaintenance").addEventListener("input", syncEqService);
 
   ["qDoctorAvail", "filterAvailMonth", "filterAvailSpec", "filterAvailUnit"].forEach((id) => {
     document.getElementById(id).addEventListener(id === "qDoctorAvail" ? "input" : "change", renderSlots);
